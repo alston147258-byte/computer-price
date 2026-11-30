@@ -2496,6 +2496,48 @@
       "top": 1200,
       "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.10.24.usd.storage.ssdm2nvme.2000.633385777a91f6eb8a56d6675b6eaa36.png",
       "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ddr4",
+      "top": 600,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.23.usd.ram.ddr4.3200.2x16384.339d47f2edc80a72c5bb4be592c9f6d6.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ddr5",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.23.usd.ram.ddr5.6000.2x16384.f36c823112c934d7392d212fd239a4e2.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ssd2t",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.19.usd.storage.ssdm2nvme.2000.64ea5df5984d5f7ae5cd162ae6ed1fc9.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ssd2t",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.21.usd.storage.ssdm2nvme.2000.70e9b8448e7410f60e3a76b4486d0912.png",
+      "top_auto": true
+    },
+    {
+      "region": "CA",
+      "key": "ddr4",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.19.cad.ram.ddr4.3200.2x16384.4457d5b0824a91f49236ffac274c997a.png",
+      "top_auto": true
+    },
+    {
+      "region": "CA",
+      "key": "ddr5",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.19.cad.ram.ddr5.6000.2x16384.dbe13975627e427c894d1e6d8b28d214.png",
+      "top_auto": true
     }
   ]
 }
