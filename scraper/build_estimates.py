@@ -404,8 +404,24 @@ def main():
         for b in bands:
             b['lo'], b['hi'] = rnd(b['lo'], 'CNY'), rnd(b['hi'], 'CNY')
         out[m] = {'bands': bands, 'msrp': {'d': ms['day'], 'p': ms['price'], 'src': sid(ms['url'], '国行首发价')}}
-    for m, (day, price, url) in CN_MSRP.items():
-        if m in first_bar:
+    cn_msrp = dict(CN_MSRP)
+    # 知乎「显卡日报」价格表里每期都列着“原价”（国行建议零售价），取出现最多的那个值
+    zpath = os.path.join(ROOT, 'data', 'zhihu_xianka', 'parsed.json')
+    if os.path.exists(zpath):
+        import collections
+        cnt = collections.defaultdict(collections.Counter)
+        for a in json.load(open(zpath, encoding='utf-8')).values():
+            for k, r in (a.get('rows') or {}).items():
+                if not k.startswith('?') and r.get('msrp'):
+                    cnt[k][r['msrp']] += 1
+        for k, c in cnt.items():
+            key = k
+            launch = LAUNCH.get('5090' if key == '5090d' else key)
+            price, n = c.most_common(1)[0]
+            if key not in cn_msrp and launch and n >= 5:
+                cn_msrp[key] = (launch, price, 'https://www.zhihu.com/column/c_1433942042578157568')
+    for m, (day, price, url) in cn_msrp.items():
+        if m in first_bar and m not in cn['msrp']:
             out.setdefault(m, {'bands': []})['msrp'] = {'d': day, 'p': price, 'src': sid(url, '国行首发价')}
 
     fill_gaps(E, out, sid)

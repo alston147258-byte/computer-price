@@ -630,9 +630,13 @@ def set_point_source(entity, source, points):
         m.get('source', LEGACY_POINT_SOURCE) == s['source'] for m in meta.values()) and s['source'] != source]
     own = [b for b in bars if b[0] not in meta and not any(s['from'] <= b[0] <= s['to'] for s in pcpp_like)]
     own_start = own[0][0] if own else '9999-12-31'
+    have = {b[0] for b in bars}
     n = 0
     for d in sorted(points):
-        if d >= own_start or d in meta:
+        if d >= own_start or d in meta or d in have:
+            continue
+        # 区间来源（PCPartPicker、知乎显卡日报等逐日数据）覆盖的日期，单点来源不再插进去
+        if any(s['from'] <= d <= s['to'] for s in pcpp_like):
             continue
         p, kind, url = points[d]
         bars.append([d, p, p, p, p])
