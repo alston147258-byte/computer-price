@@ -184,6 +184,8 @@ def scrape_zol(cfg, history):
 REGION_CURRENCY = {'US': 'USD', 'CA': 'CAD'}
 _BUNDLE_RE = re.compile(r'power supply|\bpsu\b|bundle|combo|desktop|gaming pc|mini pc|\bpc\b|laptop|notebook|'
                         r'legion|mobile gpu|refurb|renewed|\bused\b|open box|\s[&+]\s|\bw/', re.I)
+# 平行进口（如“[Official Japanese Product]”）：价格和本地行货不是一个口径
+_IMPORT_RE = re.compile(r'japanese product|japan import|\bimported\b|import version|\[official', re.I)
 _EN_BRANDS = {'asus': 'ASUS', 'msi': 'MSI', 'gigabyte': 'GIGABYTE', 'zotac': 'ZOTAC', 'pny': 'PNY',
               'nvidia': 'NVIDIA', 'sapphire': 'Sapphire', 'xfx': 'XFX', 'powercolor': 'PowerColor',
               'asrock': 'ASRock', 'gainward': 'Gainward', 'palit': 'Palit', 'inno3d': 'INNO3D',
@@ -281,16 +283,35 @@ def scrape_gpuprix(conf, history, day, log_prefix='[GPUPrix]'):
         html = fetch(f"https://gpuprix.com/us/gpus/{g['slug']}", 'utf-8')
         offers = parse_gpuprix(html)
         time.sleep(REQUEST_GAP)
+        okmap = {}
+        for region in conf['regions']:
+            cur = REGION_CURRENCY[region]
+            okmap[region] = [o for o in offers
+                             if o.get('region') == region and o.get('currency') == cur and o.get('inStock')
+                             and str(o.get('condition', 'new')).lower() == 'new'
+                             and isinstance(o.get('price'), (int, float)) and o['price'] > 0
+                             and inc.search(o.get('title', '')) and not (exc and exc.search(o.get('title', '')))
+                             and not _BUNDLE_RE.search(o.get('title', '')) and not _IMPORT_RE.search(o.get('title', ''))]
+        # 跨地区把关：报价少于 3 条的地区，和美国（≥3 条）折算后差太多的报价去掉
+        # （停产型号常常只剩 Amazon 第三方高价卖家，一条就决定了中位数）
+        us = okmap.get('US') or []
+        fxl = (history.get('fx') or {})
+        fxl = fxl[max(fxl)] if fxl else None
+        if len(us) >= 3 and fxl:
+            us_med = statistics.median(o['price'] for o in us)
+            for region, lst in okmap.items():
+                if region == 'US' or len(lst) >= 3 or region not in ('CA',):
+                    continue
+                rate = fxl['USD'] / fxl['CAD']  # 1 美元 = ? 加元
+                keep = [o for o in lst if 0.5 <= o['price'] / rate / us_med <= 2.2]
+                if len(keep) < len(lst):
+                    log(f"{log_prefix} {region} {g['name']}: 去掉 {len(lst) - len(keep)} 条和美国价差过大的报价")
+                okmap[region] = keep
         for region in conf['regions']:
             cid = f"{region.lower()}-{g['key']}"
             order.append(cid)
             cur = REGION_CURRENCY[region]
-            ok = [o for o in offers
-                  if o.get('region') == region and o.get('currency') == cur and o.get('inStock')
-                  and str(o.get('condition', 'new')).lower() == 'new'
-                  and isinstance(o.get('price'), (int, float)) and o['price'] > 0
-                  and inc.search(o.get('title', '')) and not (exc and exc.search(o.get('title', '')))
-                  and not _BUNDLE_RE.search(o.get('title', ''))]
+            ok = okmap[region]
             if not ok:
                 log(f"{log_prefix} {region} {g['name']}: 没有有货的全新报价")
                 continue
@@ -1149,6 +1170,12 @@ def run(args):
         log('（dry-run，未写入文件）')
         return 1 if errors else 0
 
+    # 把关：删掉明显不对的K线（停产型号的天价单条报价、读图误差等）
+    try:
+        import sanity
+        sanity.clean(history, log)
+    except Exception as e:
+        log(f'[把关] 失败 {e}')
     save_history(history)
     # 按最新数据重算估算区间（新数据填上的月份去掉灰带，末尾的空档往后延）
     try:

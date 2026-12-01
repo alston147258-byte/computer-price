@@ -2,7 +2,7 @@
 
 网站：[https://computer-price.netlify.app](https://computer-price.netlify.app)　·　任务运行记录：[Actions](https://github.com/alston147258-byte/computer-price/actions)　·　方法说明：[数据来源与方法.md](数据来源与方法.md)
 
-> 本页由云端任务自动生成，最后生成于 **2026-11-30 16:50**（温哥华时间）。
+> 本页由云端任务自动生成，最后生成于 **2026-11-30 19:49**（温哥华时间）。
 
 | 项目 | 时间 |
 |---|---|
