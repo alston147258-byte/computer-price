@@ -202,7 +202,11 @@ def monthly(bars):
     return out
 
 
-def fill_gaps(E, out, sid):
+CAL_PATH = os.path.join(DIR, 'calibration.json')
+CAL = json.load(open(CAL_PATH, encoding='utf-8')) if os.path.exists(CAL_PATH) else {}
+
+
+def fill_gaps(E, out, sid, backtest=None):
     idx = {k: e for k, e in E.items() if e.get('kind') == 'index' and e.get('bars')}
     latest = max(d(e['bars'][-1][0]) for e in idx.values())
     last_k = ym(latest) if latest.day >= 15 else ym(latest) - 1
@@ -227,32 +231,11 @@ def fill_gaps(E, out, sid):
                 res[m] = (ms['p'], 0.12, 'msrp')
         return res
 
-    added = 0
-    for k, e in idx.items():
-        reg = region_of(e)
-        if reg == 'GLOBAL':
-            continue
-        base = k.split('-', 1)[1] if k.startswith(('us-', 'ca-')) else k
-        base = {'5090d': '5090'}.get(base, base)
-        cur = e.get('currency', 'CNY')
-        K = known(k)
-        first_act = min(act[k]) if act[k] else None
-        launch = LAUNCH.get(base)
-        start = ym(d(launch)) if launch else (first_act - 12 if first_act is not None else None)
-        if start is None:
-            continue
-        if base in ('ddr4', 'ddr5', 'ssd2t'):
-            start = first_act - 12  # 内存 / 固态没有“首发”，最多往前补一年
-        peers = [p for p in by_cmp.get(e.get('compare'), []) if p != k and region_of(idx[p]) != 'GLOBAL']
-        peers += [p for p in EXTRA_PEERS.get(base, []) if p in idx]
-        if reg == 'CA':  # 加拿大优先参照美国
-            peers.sort(key=lambda p: 0 if p.startswith('us-') else 1)
-
+    def estimate(k, e, K, peers, start, months, raw=False):
+        """给 months 里的每个月估一个值：{月: (中值, 误差, 类型, 出处)}。raw=True 时不做校准（回测用）。"""
         last_known = max(K) if K else None
         xb = {}  # 第一遍：参照推算
-        for m in range(start, last_k + 1):
-            if m in K:
-                continue
+        for m in months:
             tail = last_known is not None and m > last_known
             cands = []
             for p in peers:
@@ -261,7 +244,6 @@ def fill_gaps(E, out, sid):
                     continue
                 # 比例锚点：目标已知、参照实测的月份
                 ratios = [(mm, K[mm][0] / act[p][mm], K[mm][1]) for mm in K if mm in act[p]]
-                # 双方都有首发价时，首发价之比也算一个比例点
                 pm = out.get(p, {}).get('msrp')
                 km = out.get(k, {}).get('msrp')
                 if pm and km:
@@ -274,7 +256,6 @@ def fill_gaps(E, out, sid):
                     f = (m - rb[0]) / (ra[0] - rb[0])
                     ratio = math.exp(math.log(rb[1]) * (1 - f) + math.log(ra[1]) * f)
                     dist = min(m - rb[0], ra[0] - m)
-                    # 两头比例差得越多，中间越不确定
                     err = max(rb[2], ra[2]) + 0.05 + 0.02 * dist + 0.25 * abs(math.log(rb[1] / ra[1]))
                 elif rb or ra:
                     r = rb or ra
@@ -282,7 +263,6 @@ def fill_gaps(E, out, sid):
                     if dist > (12 if tail else MAX_ONE_SIDE):
                         continue
                     ratio = r[1]
-                    # 只有一头：参照价格从比例点到这个月变动越大，固定比例越靠不住
                     p0 = act[p].get(r[0])
                     drift = abs(math.log(pv / p0)) if p0 else 0.3
                     err = r[2] + 0.10 + 0.025 * dist + 0.5 * drift
@@ -302,13 +282,11 @@ def fill_gaps(E, out, sid):
         # 第二遍：没有参照的月份，在前后已知值（含第一遍结果）之间插值；首尾不外推
         K2 = dict(K)
         K2.update({m: (v[0], v[1], 'x') for m, v in xb.items()})
-        bands = []
-        for m in range(start, last_k + 1):
-            if m in K:
-                continue
+        res = {}
+        for m in months:
             if m in xb:
                 mid, err, srcs = xb[m]
-                bands.append({'d': ym_date(m).isoformat(), 'lo': mid / (1 + err), 'hi': mid * (1 + err), 'k': 'x', 'src': srcs})
+                res[m] = (mid, err, 'x', srcs)
                 continue
             before = [mm for mm in K2 if mm < m]
             after = [mm for mm in K2 if mm > m]
@@ -318,8 +296,67 @@ def fill_gaps(E, out, sid):
                 mid = math.exp(math.log(K2[mb][0]) * (1 - f) + math.log(K2[ma][0]) * f)
                 dist = min(m - mb, ma - m)
                 err = min(MAX_INTERP, max(K2[mb][1], K2[ma][1]) + 0.06 + 0.04 * dist)
-                bands.append({'d': ym_date(m).isoformat(), 'lo': mid / (1 + err), 'hi': mid * (1 + err), 'k': 'i',
-                              'src': [sid(e.get('url') or '', '前后两个已知价格之间插值')]})
+                res[m] = (mid, err, 'i', [sid(e.get('url') or '', '前后两个已知价格之间插值')])
+        if raw:
+            return res
+        # 校准：按回测的实际误差缩放区间（误差 e → (1+e)^c − 1）
+        return {m: (mid, math.exp(CAL.get(kind, 1.0) * math.log(1 + err)) - 1, kind, srcs)
+                for m, (mid, err, kind, srcs) in res.items()}
+
+    def setup(k, e):
+        reg = region_of(e)
+        if reg == 'GLOBAL':
+            return None
+        base = k.split('-', 1)[1] if k.startswith(('us-', 'ca-')) else k
+        base = {'5090d': '5090'}.get(base, base)
+        first_act = min(act[k]) if act[k] else None
+        launch = LAUNCH.get(base)
+        start = ym(d(launch)) if launch else (first_act - 12 if first_act is not None else None)
+        if start is None:
+            return None
+        if base in ('ddr4', 'ddr5', 'ssd2t'):
+            start = first_act - 12  # 内存 / 固态没有“首发”，最多往前补一年
+        peers = [p for p in by_cmp.get(e.get('compare'), []) if p != k and region_of(idx[p]) != 'GLOBAL']
+        peers += [p for p in EXTRA_PEERS.get(base, []) if p in idx]
+        if reg == 'CA':  # 加拿大优先参照美国
+            peers.sort(key=lambda p: 0 if p.startswith('us-') else 1)
+        return start, peers
+
+    # 回测：把一部分已知月份藏起来再估，看实际误差，用来校准区间宽度
+    if backtest is not None:
+        import random
+        rng = random.Random(7)
+        for k, e in idx.items():
+            st = setup(k, e)
+            if not st or len(act[k]) < 18:
+                continue
+            start, peers = st
+            months = sorted(act[k])
+            for L in (1, 3, 6, 12):
+                if len(months) < L + 6:
+                    continue
+                i0 = rng.randrange(3, len(months) - L - 2)
+                hide = set(months[i0:i0 + L])
+                K = {m: v for m, v in known(k).items() if m not in hide}
+                saved = act[k]
+                act[k] = {m: v for m, v in saved.items() if m not in hide}
+                res = estimate(k, e, K, peers, start, sorted(hide), raw=True)
+                act[k] = saved
+                for m, (mid, err, kind, _) in res.items():
+                    backtest.append((kind, err, math.log(saved[m] / mid), region_of(e)))
+        return
+
+    added = 0
+    for k, e in idx.items():
+        st = setup(k, e)
+        if not st:
+            continue
+        start, peers = st
+        cur = e.get('currency', 'CNY')
+        K = known(k)
+        res = estimate(k, e, K, peers, start, [m for m in range(start, last_k + 1) if m not in K])
+        bands = [{'d': ym_date(m).isoformat(), 'lo': mid / (1 + err), 'hi': mid * (1 + err), 'k': kind, 'src': srcs}
+                 for m, (mid, err, kind, srcs) in sorted(res.items())]
         if not bands:
             continue
         for b in bands:
@@ -424,6 +461,25 @@ def main():
         if m in first_bar and m not in cn['msrp']:
             out.setdefault(m, {'bands': []})['msrp'] = {'d': day, 'p': price, 'src': sid(url, '国行首发价')}
 
+    if '--backtest' in sys.argv:
+        bt = []
+        fill_gaps(E, out, sid, backtest=bt)
+        cal = {}
+        for kind in ('x', 'i'):
+            rows = [(err, lr) for k2, err, lr, _ in bt if k2 == kind]
+            if len(rows) < 20:
+                continue
+            z = sorted(abs(lr) / math.log(1 + err) for err, lr in rows)
+            c = z[int(0.8 * (len(z) - 1))]  # 让 80% 的真实值落在区间内
+            absl = sorted(abs(lr) for _, lr in rows)
+            med_raw = sorted(err for err, _ in rows)[len(rows) // 2]
+            cal[kind] = round(c, 3)
+            print(f'[回测] {kind}: {len(rows)} 个月；实际偏差中位 {math.exp(absl[len(absl) // 2]) - 1:.1%}，'
+                  f'80% 分位 {math.exp(absl[int(0.8 * (len(absl) - 1))]) - 1:.1%}；原来区间中位 ±{med_raw:.0%} → 缩放系数 {c:.2f}')
+        with open(CAL_PATH, 'w', encoding='utf-8') as f:
+            json.dump(cal, f, indent=1)
+        print(f'[回测] 已写 {CAL_PATH}')
+        return
     fill_gaps(E, out, sid)
 
     payload = {'sources': sources, 'entities': out}
