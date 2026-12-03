@@ -2538,6 +2538,13 @@
       "top": 1200,
       "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.19.cad.ram.ddr5.6000.2x16384.dbe13975627e427c894d1e6d8b28d214.png",
       "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ssd2t",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.01.usd.storage.ssdm2nvme.2000.efb1075469556f3d25e2206bd1bef44a.png",
+      "top_auto": true
     }
   ]
 }
