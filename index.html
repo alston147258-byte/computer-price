@@ -16,7 +16,7 @@
       <span class="brand-sub">PC Parts Market</span>
     </div>
     <div class="topbar-right">
-      <span class="src-tag" title="国内：什么值得买 · 京东好价；美国/加拿大显卡：GPUPrix 商店报价；历史：PCPartPicker、frocloud、Pricify、CFM 等；内存现货：DRAMeXchange；汇率：欧洲央行参考汇率">京东 · GPUPrix · PCPartPicker</span>
+      <span class="src-tag" title="国内：什么值得买 · 京东好价；加拿大：Best Buy 自营 + Canada Computers（在售显卡、内存、固态、CPU）；美国显卡 / 加拿大停产显卡：GPUPrix 商店报价；历史：PCPartPicker、frocloud、Pricify、CFM 等；内存现货：DRAMeXchange；汇率：欧洲央行参考汇率">京东 · 自营零售 · GPUPrix · PCPartPicker</span>
       <button id="colorToggle" class="ghost-btn" title="切换涨跌配色">红涨绿跌</button>
       <span id="clock" class="clock num"></span>
     </div>
@@ -69,8 +69,15 @@
         <div class="compare-note" id="compareNote"></div>
       </section>
 
+      <section class="bench-card card" id="benchCard" hidden>
+        <div class="table-title">4TB 基准池<small id="benchSub"></small></div>
+        <div class="table-scroll"><table class="grid" id="benchTable"></table></div>
+        <div class="compare-note" id="benchNote"></div>
+      </section>
+
       <section class="table-card card">
         <div class="table-title" id="tableTitle"></div>
+        <div class="tag-filter" id="tagFilter" hidden></div>
         <div class="table-scroll"><table class="grid" id="table"></table></div>
       </section>
 
@@ -81,7 +88,7 @@
         美国显卡 2026 年 9 月中到 10 月中的空档：<a class="q-link" href="https://techfuelhq.com/data/gpu-price-index/" target="_blank" rel="noopener">TechFuelHQ GPU Price Index</a>（CC BY 4.0），取当日 Newegg / Best Buy 全新有货报价的中位数。
         加拿大显卡 / 固态 2026 年 7 月下旬到 9 月下旬：<a class="q-link" href="https://thedeskbrief.com/canadian-tech-price-index/" target="_blank" rel="noopener">The Desk Brief · Canadian Tech Price Index</a>（Best Buy Canada、Canada Computers、Newegg Canada、Memory Express 四家当日最低价的中位数；原文件已下线，取自互联网档案馆存档）。
         美国 / 加拿大老型号（30 系、RX 6000 等）2025 年下半年起的月度点：<a class="q-link" href="https://bestvaluegpu.com/" target="_blank" rel="noopener">BestValueGPU</a> 页面上的 Amazon 新卡月均价（取自互联网档案馆存档，已剔除明显异常值；Amazon 价格可能含第三方卖家，与其他来源口径不同）。
-        各地区分开统计，互不混合。国内显卡 / 内存 / CPU / 固态：什么值得买「发现」频道里的京东好价爆料（人民币，含增值税，偏向促销价），大盘价 = 近 7 天京东好价中位数，细节 = 各品牌中位数；部分型号还有媒体报道整理的价格点（口径不一，悬停可看出处）。美国 / 加拿大显卡：GPUPrix 汇总的各商店有货全新报价（美元 / 加元，不含销售税，含 Amazon 第三方卖家），大盘价 = 有货报价中位价；首发以来的历史为 PCPartPicker 价格趋势图的日均价读数（精度约 ±1 像素）。美国 / 加拿大内存、固态、CPU：历史同样来自 PCPartPicker 趋势图（CPU 为各系列平均价）；加拿大每日现价来自 Best Buy 加拿大（含第三方卖家，取中位数）；美国的最新价来自上面的 Pricify 周数据。全球现货：DRAMeXchange 内存颗粒 / 内存条 / 闪存现货价（美元，K线高/低为 Session High/Low，收盘为 Session Average），2023 年以来的历史由互联网档案馆快照回填。汇率为欧洲央行参考汇率。
+        各地区分开统计，互不混合，都取主流渠道的有效零售价。国内显卡 / 内存 / CPU / 固态：什么值得买「发现」频道里的京东好价爆料（人民币，含增值税，偏向促销价），大盘价 = 近 7 天京东好价中位数（固态同一型号只取最低价），细节 = 各品牌（固态为各型号）；部分型号还有媒体报道整理的价格点（口径不一，悬停可看出处）。加拿大内存 / 固态 / CPU / 当前在售显卡（2026-12 起）：只取零售商自营、有货的商品——Best Buy 自营（Sold and Shipped by Best Buy，逐个查库存）和 Canada Computers；同一款（品牌 + 型号 + 容量）多渠道 / 多 SKU 只取最低价，高于中位数 2 倍且超出四分位距的离群价剔除，再取中位数（加元，不含销售税）。此前的 Best Buy 数据含第三方卖家、GPUPrix 加拿大报价只有 amazon.ca（含第三方），已按新规则去重 / 剔除离群价后标为“旧口径”。Memory Express 有人机验证，未接入。美国显卡 / 加拿大停产显卡：GPUPrix 汇总的各商店有货全新报价（含 Amazon 第三方卖家；加拿大报价和美国价差超过 2.2 倍、停产型号高于首发价 2.5 倍的挂单剔除），大盘价 = 有货报价中位价；首发以来的历史为 PCPartPicker 价格趋势图的日均价读数（精度约 ±1 像素）。美国 / 加拿大内存、固态、CPU：历史同样来自 PCPartPicker 趋势图（CPU 为各系列平均价）；美国的最新价来自上面的 Pricify 周数据。4TB 固态：大盘只算 PCIe 4.0 的 TLC 盘（QLC、PCIe 5.0 只在细节里列出，可按接口 / 颗粒 / 散热马甲筛选）；颗粒类型按各型号评测核实，未核实的标“未标注”。全球现货：DRAMeXchange 内存颗粒 / 内存条 / 闪存现货价（美元，K线高/低为 Session High/Low，收盘为 Session Average），2023 年以来的历史由互联网档案馆快照回填。汇率为欧洲央行参考汇率。
         国内显卡 2021 年 12 月以来的逐日历史：知乎专栏 <a class="q-link" href="https://www.zhihu.com/column/c_1433942042578157568" target="_blank" rel="noopener">「显卡日报」@Wallace</a> 每期价格表里的京东自营价（本站从表格图片文字识别读取，已剔除和史低价 / 前后走势明显不符的数；作者没有列出或当天无货的型号、日期没有数据），只用在本站自己采集开始之前。
         估算区间（图上灰带，只在没有实测数据的月份出现，从首发到现在的空档都会补）：别的地区或国内渠道同期有数据时，按那边的价格 × 两地价差比例推算（价差比例取空档两头，波动越大区间越宽；宽度用已知月份回测校准过，大约 80% 的真实价格会落在灰带内）；哪里都没有数据时在前后已知价格之间插值；停更后最多往后推 12 个月。30 系 / RX 6000 早期：美国按 <a class="q-link" href="https://www.tomshardware.com/news/gpus-historical-ebay-pricing" target="_blank" rel="noopener">Tom's Hardware 每月 eBay 成交均价</a>（新卡二手混合，±15%；2021 年 3 月前为读图，±20%）；加拿大没有找到早期加元数据，按美国估算 × 当年汇率折算并放宽误差；国内按当时新闻和知乎每日显卡行情里的京东 / 渠道报价（±10%），报道之间的月份插值，离报道越远误差越大（最多 ±35%）。这些是估算，不是成交记录，不计入涨跌和历史最高 / 最低。首发价为官方建议零售价。
         图上的圆点是间隔较大的单点数据（月度 / 周度 / 报道），竖虚线标出数据来源切换处，跨来源的涨跌幅只作参考。每天自动采集一次，开盘 = 前一日收盘。

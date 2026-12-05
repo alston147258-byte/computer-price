@@ -18,7 +18,8 @@ ACTIONS = 'https://github.com/alston147258-byte/computer-price/actions'
 NAMES = {
     'smzdm-xianka': '国内显卡（京东好价）', 'smzdm-neicun': '国内内存（京东好价）',
     'smzdm-gutaiyingpan': '国内固态（京东好价）', 'smzdm-cpu': '国内 CPU（京东好价）',
-    'gpuprix': '美国 / 加拿大显卡（GPUPrix）', 'bestbuy-ca': '加拿大内存 / 固态 / CPU（Best Buy）',
+    'gpuprix': '美国显卡 / 加拿大停产显卡（GPUPrix）', 'bestbuy-ca': '加拿大内存 / 固态 / CPU（Best Buy，旧）',
+    'ca-bestbuy': '加拿大自营零售（Best Buy 自营）', 'ca-canadacomputers': '加拿大自营零售（Canada Computers）',
     'dramexchange': '全球内存现货（DRAMeXchange）', 'fx': '汇率', 'pcpartpicker-archive': 'PCPartPicker 存档',
     'frocloud': '国内月度参考价（frocloud）', 'pricify': '美国周价（Pricify）', 'techfuel': '美国显卡（TechFuelHQ）',
     'cfm': '国内渠道价（CFM）', 'netlify': '网站发布', 'backup': 'Google Drive 备份',

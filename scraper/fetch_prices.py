@@ -208,8 +208,62 @@ def gpu_group(g):
 def gpuprix_gpu_list():
     return [{'key': g['key'], 'slug': g['gpuprix'], 'name': g['name'], 'code': g['key'].upper(),
              'spec': g['spec'], 'include': g['match'], 'exclude': g.get('gpuprix_exclude'),
-             'compare': g['key'], 'group': gpu_group(g), 'launch': g.get('launch')}
+             'compare': g['key'], 'group': gpu_group(g), 'launch': g.get('launch'),
+             'eol': bool(g.get('eol')), 'ca_retail': bool(g.get('ca_retail'))}
             for g in load_gpu_catalog() if g.get('gpuprix')]
+
+
+def apply_gpu_flags(history):
+    """按 gpus.json 给大盘打标记：ticker（进顶部滚动行情）、eol（已停产）。"""
+    cat = load_gpu_catalog()
+    flags = {'ticker': {g['key'] for g in cat if g.get('ticker')}, 'eol': {g['key'] for g in cat if g.get('eol')}}
+    for e in history['entities'].values():
+        if e.get('kind') != 'index':
+            continue
+        for f, keys in flags.items():
+            if e.get('compare') in keys:
+                e[f] = True
+            else:
+                e.pop(f, None)
+
+
+def us_msrp():
+    """美国首发价（美元），停产型号把关用。"""
+    try:
+        import build_estimates
+        return {k: v[1] for k, v in build_estimates.US_MSRP.items()}
+    except Exception:
+        return {}
+
+
+def gpu_offer_filter(g, okmap, rate, msrp, log_prefix='[GPUPrix]'):
+    """GPUPrix 报价把关（就地修改 okmap）：
+    1. 加拿大每条报价折成美元后和美国中位数比（美国 ≥ 3 条时），不在 0.5–2.2 倍之间的去掉
+       （停产型号常只剩 Amazon 第三方高价挂单）；
+    2. 各地区内部异常值熔断（normalize.fence）；
+    3. 停产型号剩下不到 3 条时，高于首发价 2.5 倍的挂单去掉。"""
+    import normalize as nz
+    us = okmap.get('US') or []
+    if len(us) >= 3 and rate:
+        us_med = statistics.median(o['price'] for o in us)
+        for region, lst in okmap.items():
+            if region == 'US':
+                continue
+            keep = [o for o in lst if 0.5 <= o['price'] / rate / us_med <= 2.2]
+            if len(keep) < len(lst):
+                log(f"{log_prefix} {region} {g['name']}: 去掉 {len(lst) - len(keep)} 条和美国价差过大的报价")
+            okmap[region] = keep
+    for region, lst in okmap.items():
+        keep, drop = nz.fence(lst, price=lambda o: o['price'])
+        if drop:
+            log(f"{log_prefix} {region} {g['name']}: 熔断 {len(drop)} 条离群报价（{', '.join(str(round(o['price'])) for o in drop)}）")
+        if g.get('eol') and len(keep) < 3 and msrp.get(g['key']):
+            cap = 2.5 * msrp[g['key']] * (rate if region == 'CA' and rate else 1)
+            k2 = [o for o in keep if o['price'] <= cap]
+            if len(k2) < len(keep):
+                log(f"{log_prefix} {region} {g['name']}: 停产型号，去掉 {len(keep) - len(k2)} 条高于首发价 2.5 倍的挂单")
+            keep = k2
+        okmap[region] = keep
 
 
 def smzdm_gpu_list():
@@ -277,6 +331,10 @@ def fetch_fx(history):
 def scrape_gpuprix(conf, history, day, log_prefix='[GPUPrix]'):
     ents = history['entities']
     order = []
+    fxl = (history.get('fx') or {})
+    fxl = fxl[max(fxl)] if fxl else None
+    rate = fxl['USD'] / fxl['CAD'] if fxl else None  # 1 美元 = ? 加元
+    msrp = us_msrp()
     for g in conf['gpus']:
         inc = re.compile(g.get('include', '.'), re.I)
         exc = re.compile(g['exclude'], re.I) if g.get('exclude') else None
@@ -292,22 +350,11 @@ def scrape_gpuprix(conf, history, day, log_prefix='[GPUPrix]'):
                              and isinstance(o.get('price'), (int, float)) and o['price'] > 0
                              and inc.search(o.get('title', '')) and not (exc and exc.search(o.get('title', '')))
                              and not _BUNDLE_RE.search(o.get('title', '')) and not _IMPORT_RE.search(o.get('title', ''))]
-        # 跨地区把关：报价少于 3 条的地区，和美国（≥3 条）折算后差太多的报价去掉
-        # （停产型号常常只剩 Amazon 第三方高价卖家，一条就决定了中位数）
-        us = okmap.get('US') or []
-        fxl = (history.get('fx') or {})
-        fxl = fxl[max(fxl)] if fxl else None
-        if len(us) >= 3 and fxl:
-            us_med = statistics.median(o['price'] for o in us)
-            for region, lst in okmap.items():
-                if region == 'US' or len(lst) >= 3 or region not in ('CA',):
-                    continue
-                rate = fxl['USD'] / fxl['CAD']  # 1 美元 = ? 加元
-                keep = [o for o in lst if 0.5 <= o['price'] / rate / us_med <= 2.2]
-                if len(keep) < len(lst):
-                    log(f"{log_prefix} {region} {g['name']}: 去掉 {len(lst) - len(keep)} 条和美国价差过大的报价")
-                okmap[region] = keep
+        gpu_offer_filter(g, okmap, rate, msrp, log_prefix)
         for region in conf['regions']:
+            # 加拿大当前在售型号改用自营渠道（ca_retail.py）；GPUPrix 的加拿大报价只有 amazon.ca（含第三方卖家）
+            if region == 'CA' and g.get('ca_retail'):
+                continue
             cid = f"{region.lower()}-{g['key']}"
             order.append(cid)
             cur = REGION_CURRENCY[region]
@@ -483,14 +530,31 @@ def smzdm_index_day(conf, feed, history, day):
 
 
 def apply_smzdm(conf, feed, history, days):
+    """by_model 的频道（固态）：同一型号（品牌 + 型号 + 容量）窗口内只取最低价，细节按型号列出并打标签；
+    其余频道细节按品牌。所有频道都先做异常值熔断，再取中位数。"""
+    import normalize as nz
     ents = history['entities']
+    win = conf.get('window_days', 7)
     for day in days:
         res = smzdm_index_day(conf, feed, history, day)
         for g in feed['items']:
             cid = g['cat']
             if cid not in res:
                 continue
-            hits, by_brand = res[cid]
+            hits, _ = res[cid]
+            if feed.get('by_model'):
+                info = {d['id']: nz.ssd_info(d['title'], cn=True, brand=d['brand']) for d in hits}
+                per_key = nz.dedup_min(hits, key=lambda d: info[d['id']]['key'])
+                keep, drop = nz.fence(per_key)
+                dropped = {info[d['id']]['key'] for d in drop}
+                idx_rows = [d for d in keep if nz.index_eligible(info[d['id']], g.get('index'))]
+            else:
+                info = {}
+                keep, drop = nz.fence(hits)
+                dropped = {d['id'] for d in drop}
+                idx_rows = keep
+            if not idx_rows:
+                continue
             idx = ents.setdefault(cid, {})
             if idx.get('source') == 'ZOL 参考价':  # 旧的 ZOL 参考价数据不代表市场，换源时清掉
                 idx['bars'], idx['segments'] = [], []
@@ -498,74 +562,48 @@ def apply_smzdm(conf, feed, history, days):
                     del ents[k]
             idx.update({'kind': 'index', 'region': 'CN', 'group': g.get('group', '显卡'), 'name': g['name'],
                         'code': g.get('code', cid.upper()), 'spec': g['spec'], 'compare': g.get('compare', cid),
-                        'index_mode': 'median', 'samples': len(hits),
-                        'source': f"京东好价（什么值得买，{conf.get('window_days', 7)}日中位）",
+                        'index_mode': 'median', 'samples': len(idx_rows),
+                        'source': f"京东好价（什么值得买，{win}日中位）",
                         'url': feed['url'], 'currency': 'CNY', 'decimals': 0})
-            merge_price(idx, day, r2(statistics.median(d['price'] for d in hits)))
+            if feed.get('by_model'):
+                idx['method'] = (f'近 {win} 天京东好价，同一型号只取最低价，剔除离群价后取中位数'
+                                 + ('；大盘只算 PCIe 4.0 的非 QLC 盘' if g.get('index') else ''))
+            merge_price(idx, day, r2(statistics.median(d['price'] for d in idx_rows)))
+            if feed.get('by_model'):
+                groups = {}
+                for d in hits:
+                    i = info[d['id']]
+                    if i['key'] not in dropped:
+                        groups.setdefault(i['vkey'], []).append(d)
+                for vkey, ds in groups.items():
+                    i = info[ds[0]['id']]
+                    best = min(ds, key=lambda d: d['price'])
+                    it = ents.setdefault(f"{cid}.m{hash_url(vkey):x}", {})
+                    name = (nz.short_label(i['label'], i['brand']) if i['label']
+                            else vkey.split('|')[0].split(':', 1)[-1].upper())
+                    it.update({'kind': 'item', 'cat': cid, 'region': 'CN', 'brand': i['brand'],
+                               'model': f"{name} {i['cap'] or ''}{' · 带马甲' if i['hs'] else ''} · 近{win}日最低（{len(ds)} 条）",
+                               'fullname': best['title'], 'url': f"https://www.smzdm.com/p/{best['id']}/",
+                               'currency': 'CNY', 'decimals': 0, 'seen': day, 'norm': vkey,
+                               'tags': nz.ssd_tags(i)})
+                    merge_price(it, day, r2(best['price']))
+                continue
+            by_brand = {}
+            for d in hits:
+                if d['id'] not in dropped:
+                    by_brand.setdefault(d['brand'], []).append(d)
             for brand, ds in by_brand.items():
                 iid = f"{cid}.j{hash_url(brand):x}"
                 it = ents.setdefault(iid, {})
                 latest = max(ds, key=lambda d: d['ts'])
                 it.update({'kind': 'item', 'cat': cid, 'region': 'CN', 'brand': brand,
-                           'model': f"京东好价 · 近{conf.get('window_days', 7)}日 {len(ds)} 条",
+                           'model': f"京东好价 · 近{win}日 {len(ds)} 条",
                            'fullname': latest['title'], 'url': f"https://www.smzdm.com/p/{latest['id']}/",
                            'currency': 'CNY', 'decimals': 0, 'seen': day})
                 merge_price(it, day, r2(statistics.median(d['price'] for d in ds)))
 
 
-# ---------------- Best Buy 加拿大（内存 / 固态 / CPU） ----------------
-def scrape_bestbuy_ca(conf, history, day):
-    """用 bestbuy.ca 站内搜索接口取现价。大盘 = 符合条件商品现价的中位数；细节 = 各商品。"""
-    import urllib.parse
-    ents = history['entities']
-    order = []
-    for c in conf['items']:
-        cid = f"ca-{c['key']}"
-        order.append(cid)
-        url = 'https://www.bestbuy.ca/api/v2/json/search?' + urllib.parse.urlencode(
-            {'query': c['query'], 'lang': 'en-CA', 'pageSize': 48})
-        data = json.loads(fetch(url, 'utf-8', referer='https://www.bestbuy.ca/'))
-        time.sleep(conf.get('gap', 3))
-        excl = re.compile(c.get('exclude', conf.get('exclude', '^$')), re.I)
-        ok = []
-        for p in data.get('products', []):
-            name, price = p.get('name', ''), p.get('salePrice') or 0
-            if not price or not (c.get('min_price', 0) <= price <= c.get('max_price', 1e9)):
-                continue
-            if not all(re.search(i, name, re.I) for i in c['include']) or excl.search(name):
-                continue
-            if p.get('isMarketplace') and not conf.get('include_marketplace', True):
-                continue
-            ok.append(p)
-        if not ok:
-            log(f"[BestBuy.ca] {c['key']}: 没有符合条件的商品")
-            continue
-        idx = ents.setdefault(cid, {})
-        idx.update({k: v for k, v in c.get('meta', {}).items()})
-        idx.update({'kind': 'index', 'region': 'CA', 'currency': 'CAD', 'decimals': 0, 'index_mode': 'median',
-                    'source': 'Best Buy 加拿大（含第三方卖家）', 'url': 'https://www.bestbuy.ca/'})
-        tracked = {k for k, e in ents.items() if e.get('cat') == cid}
-        ok.sort(key=lambda p: p['salePrice'])
-        keep = [p for p in ok if f"{cid}.bb{p['sku']}" in tracked]
-        for p in ok:
-            if len(keep) >= conf.get('max_items', 20):
-                break
-            if p not in keep:
-                keep.append(p)
-        for p in keep:
-            iid = f"{cid}.bb{p['sku']}"
-            first, _, rest = p['name'].partition(' ')
-            it = ents.setdefault(iid, {})
-            it.update({'kind': 'item', 'cat': cid, 'region': 'CA', 'brand': first,
-                       'model': (rest[:70] + (' · 第三方' if p.get('isMarketplace') else ' · Best Buy 自营')),
-                       'fullname': p['name'], 'url': 'https://www.bestbuy.ca' + p.get('productUrl', ''),
-                       'store': 'bestbuy.ca', 'currency': 'CAD', 'decimals': 0, 'seen': day})
-            merge_price(it, day, r2(p['salePrice']))
-        value = r2(statistics.median(p['salePrice'] for p in ok))
-        merge_price(idx, day, value)
-        own = sum(1 for p in ok if not p.get('isMarketplace'))
-        log(f"[BestBuy.ca] {c['key']}: {len(ok)} 件（自营 {own}），中位价 C${value}")
-    return order
+# 加拿大内存 / 固态 / CPU / 当前在售显卡：见 ca_retail.py（Best Buy 自营 + Canada Computers）
 
 
 def hash_url(s):
@@ -912,7 +950,8 @@ def r2(x, nd=0):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--only', choices=['zol', 'smzdm', 'gpuprix', 'bestbuy', 'dram', 'fx'])
+    ap.add_argument('--only', choices=['zol', 'smzdm', 'gpuprix', 'ca', 'bestbuy', 'dram', 'fx'],
+                    help='ca = 加拿大自营零售（Best Buy 自营 + Canada Computers）；bestbuy 是它的旧名')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--log', help='把输出追加到这个文件（计划任务用 pythonw 运行时没有控制台）')
     args = ap.parse_args()
@@ -1017,6 +1056,13 @@ def run(args):
 
     history = load_history()
     ents = history['entities']
+    # 一次性的历史数据迁移（口径调整：加拿大改自营、SKU 去重、熔断），在写今天的数据之前做
+    try:
+        import sanity
+        sanity.migrate(history, log)
+    except Exception as e:
+        import traceback
+        log(f'[迁移] 失败 {e}\n{traceback.format_exc()}')
     if pcpp_status:
         record_health(history, 'pcpartpicker-archive', *pcpp_status)
     if froc_status:
@@ -1116,18 +1162,22 @@ def run(args):
         else:
             order.extend(f"{r.lower()}-{g['key']}" for g in gp['gpus'] for r in gp['regions'])
 
-    bb = sources.get('bestbuy_ca')
-    if bb:
-        if args.only in (None, 'bestbuy'):
+    car = sources.get('ca_retail')
+    if car:
+        import ca_retail
+        if args.only in (None, 'ca', 'bestbuy'):
             try:
-                order.extend(scrape_bestbuy_ca(bb, history, day))
-                record_health(history, 'bestbuy-ca', True)
+                ca_order, st = ca_retail.run(car, history, day)
+                order.extend(ca_order)
+                for store, hk in ((ca_retail.BB, 'ca-bestbuy'), (ca_retail.CC, 'ca-canadacomputers')):
+                    record_health(history, hk, *st[store])
+                    if not st[store][0]:
+                        errors.append(f'{store}: {st[store][1]}')
             except Exception as e:
-                errors.append(f'bestbuy.ca: {e}')
-                record_health(history, 'bestbuy-ca', False, str(e))
-                log(f'[BestBuy.ca] 失败 {e}')
+                errors.append(f'加拿大自营: {e}')
+                log(f'[加拿大自营] 失败 {e}')
         else:
-            order.extend(f"ca-{c['key']}" for c in bb['items'])
+            order.extend(f"ca-{c['key']}" for c in ca_retail.category_list(car))
 
     if args.only in (None, 'fx'):
         try:
@@ -1161,7 +1211,13 @@ def run(args):
     else:
         order.extend(c['id'] for c in sources['dram'])
 
-    history['order'] = order
+    history['order'] = list(dict.fromkeys(order))
+    apply_gpu_flags(history)
+    try:
+        import normalize
+        history['ssd_meta'] = normalize.frontend_meta()
+    except Exception as e:
+        log(f'[固态字典] 失败 {e}')
     history['updated'] = now.strftime('%Y-%m-%d %H:%M:%S')
     history['runs'].append(history['updated'])
     history['runs'] = history['runs'][-500:]

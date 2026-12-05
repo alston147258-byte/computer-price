@@ -34,6 +34,7 @@
     expanded: {},          // 细节页中展开的品类
     sort: { key: 'price', dir: -1 },
     hover: null,
+    tagFilter: { pcie: '', nand: '', hs: '' },  // 固态细节表的标签筛选
   };
 
   // ---------- 工具函数 ----------
@@ -133,6 +134,49 @@
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 
+  // ---------- 固态标签 / 史低 / 到价 ----------
+  const GPU_GROUPS = new Set(['NVIDIA 显卡', 'AMD 显卡', 'Intel 显卡', '显卡']);
+  const NAND_LABEL = { 'TLC-DRAM': 'TLC+DRAM', 'TLC-HMB': '无缓 TLC', QLC: 'QLC' };
+  function tagHtml(it) {
+    const t = it.tags;
+    if (!t) return '';
+    const out = [];
+    if (t.pcie) out.push(`<span class="tag">PCIe ${esc(t.pcie)}</span>`);
+    if (t.nand) out.push(`<span class="tag${t.nand === 'QLC' ? ' tag-q' : ''}"${it.nand_note ? ` title="${esc(it.nand_note)}"` : ''}>${NAND_LABEL[t.nand] || esc(t.nand)}</span>`);
+    else out.push('<span class="tag tag-u" title="这款的颗粒类型还没有核实">颗粒未标注</span>');
+    out.push(`<span class="tag">${t.hs ? '带马甲' : '裸条'}</span>`);
+    return out.join('');
+  }
+  // 史低 / 阶段低：只和同一来源的数据比（跨来源口径不同）；价格一直没变的不算
+  function lowMark(e) {
+    const b = e.bars, n = b.length;
+    if (n < 8) return null;
+    const lc = b[n - 1].c, src = b[n - 1].src;
+    const prev = b.slice(0, -1).filter((x) => x.src === src && !isPoint(e, x));
+    const lo = (arr) => Math.min(...arr.map((x) => x.c)), hi = (arr) => Math.max(...arr.map((x) => x.c));
+    if (prev.length >= 13 && lc <= lo(prev) && lc < hi(prev)) return { k: 'atl', label: '史低', tip: `本站记录（${prev[0].day} 起）的最低价` };
+    const t30 = b[n - 1].t.getTime() - 30 * DAY;
+    const p30 = prev.filter((x) => x.t.getTime() >= t30);
+    if (p30.length >= 7 && lc <= lo(p30) && lc < hi(p30)) return { k: 'low', label: '阶段低', tip: '近 30 天最低价' };
+    return null;
+  }
+  const targetOf = (e) => (e.kind === 'item' && e.bench && e.bench.target_cad) || null;
+  const hitTarget = (e) => { const t = targetOf(e); return t != null && last(e).c <= t; };
+  function markHtml(e) {
+    const m = lowMark(e);
+    let s = '';
+    if (hitTarget(e)) s += `<span class="mark mark-t" title="已到目标价 ${sym(e)}${px(e, targetOf(e))}">到价</span>`;
+    if (m) s += `<span class="mark mark-${m.k}" title="${esc(m.tip)}">${m.label}</span>`;
+    return s;
+  }
+  // 现在是不是促销节点（ssd_catalog.json 的 promos，按月-日）
+  function activePromo() {
+    const ws = (M.ssdMeta && M.ssdMeta.promos) || [];
+    const now = new Date();
+    const md = `${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+    return ws.find((w) => (w.from <= w.to ? md >= w.from && md <= w.to : md >= w.from || md <= w.to)) || null;
+  }
+
   // ---------- 左侧列表 ----------
   // 当天参与计算的报价条数（= 最后一天有价格的细节条目数）；没有细节的大盘返回 null
   function samples(cat) {
@@ -146,8 +190,9 @@
     const n = e.kind === 'index' ? samples(e) : null;
     const old = e.kind === 'index' ? staleSince(e) : null;
     const few = old ? `<span class="few" title="数据止于 ${old}，之后没有找到这个型号的报价（可能已停产或退市）">停更</span>`
-      : n != null && n < 3 ? `<span class="few" title="当天只有 ${n} 条报价，价格参考性低">样本少</span>` : '';
-    const titleHtml = e.kind === 'index' ? esc(e.name) + few : esc(e.brand);
+      : n != null && n < 3 ? `<span class="few" title="当天只有 ${n} 条报价，价格参考性低">样本少</span>`
+      : e.eol && e.region !== 'CN' ? '<span class="few" title="已停产：现价多为零售商清库存或第三方新品挂单，仅供参考">停产</span>' : '';
+    const titleHtml = e.kind === 'index' ? esc(e.name) + few : esc(e.brand) + markHtml(e);
     const subtitle = e.kind === 'index' ? e.spec : e.model;
     const stale = e.kind === 'item' && last(e).day < last(e.cat).day;
     return `<div class="row${sub ? ' sub' : ''}${state.selected === e.id ? ' active' : ''}${stale ? ' stale' : ''}" data-id="${esc(e.id)}" title="${esc(e.fullname || e.spec || '')}">
@@ -211,14 +256,17 @@
   }
 
   // ---------- 滚动行情条 ----------
+  // 显卡只放当前在售主力型号（scraper/gpus.json 里 ticker=true）；停更的大盘不放
+  const tickerCats = () => catsIn(state.region).filter((c) => (!GPU_GROUPS.has(c.group) || c.ticker) && !staleSince(c));
   function renderTicker() {
-    const one = catsIn(state.region).map((c) => {
+    const cats = tickerCats();
+    const one = cats.map((c) => {
       const ch = dayChange(c);
       return `<span class="tick-item" data-id="${esc(c.id)}"><span class="nm">${esc(c.name)}</span><span class="num">${sym(c)}${px(c, last(c).c)}</span><span class="num ${cls(ch && ch.abs)}">${pctStr(ch && ch.pct)}</span></span>`;
     }).join('');
     const track = $('#tickerTrack');
     track.innerHTML = one + one;
-    track.style.animationDuration = `${Math.max(20, catsIn(state.region).length * 6)}s`;
+    track.style.animationDuration = `${Math.max(20, cats.length * 6)}s`;
   }
 
   // ---------- 跨地区对比 ----------
@@ -251,12 +299,97 @@
     $('#compareTable').innerHTML = `<thead><tr><th>地区</th><th>本地中位价</th><th>折合人民币</th><th>相对国内</th><th>日涨跌</th><th>报价数</th></tr></thead><tbody>${rows}</tbody>`;
     $('#compareSub').textContent = `${cat.name} · 点击行切换地区`;
     const fx = M.fxLatest;
+    const match = matchHtml(peers);
+    const isSsd = cat.compare && /^ssd/.test(cat.compare);
     $('#compareNote').innerHTML = (fx
       ? `汇率 ${M.fxDay}：1 美元 = ${fx.USD} 元，1 加元 = ${fx.CAD} 元（欧洲央行参考汇率）。`
       : '暂无汇率数据。') +
-      ' 各地区口径不同，仅供参考：' +
-      peers.map((p) => `${regionLabel(p.region)} = ${esc(last(p).src || p.source)}`).join('；') +
-      '。美国 / 加拿大标价不含销售税，国内价格含 13% 增值税。';
+      ' 各地区都取主流渠道的有效零售价：' +
+      peers.map((p) => `${regionLabel(p.region)} = ${esc(last(p).src || p.source)}${p.method && last(p).src === p.source ? `（${esc(p.method)}）` : ''}`).join('；') +
+      '。美国 / 加拿大标价不含销售税，国内价格含 13% 增值税。' +
+      (isSsd ? ` 大盘的型号构成各地不同（国内好价多是致态、铠侠等国产品牌，加拿大多是三星、WD），${match
+        ? '同一型号的价差见下表。' : '今天两地没有同一型号的价格可以直接比，大盘价差里有一部分是型号构成不同造成的。'}` : '') +
+      match;
+  }
+
+  // 同款对比：两地当天都有价格的同一型号（按型号字典归一化后的主键，不含字典外的型号）
+  function matchHtml(peers) {
+    const cn = peers.find((p) => p.region === 'CN');
+    if (!cn) return '';
+    const byNorm = (c) => {
+      const m = {};
+      for (const it of c.items) {
+        if (!it.norm || last(it).day !== last(c).day) continue;
+        const k = it.norm.replace(/\|hs$/, '');
+        if (k.includes(':')) continue;
+        if (!m[k] || last(it).c < last(m[k]).c) m[k] = it;
+      }
+      return m;
+    };
+    const a = byNorm(cn);
+    let html = '';
+    for (const p of peers) {
+      if (p === cn || !p.items.length) continue;
+      const b = byNorm(p);
+      const keys = Object.keys(a).filter((k) => b[k]);
+      if (!keys.length) continue;
+      const rows = keys.map((k) => {
+        const rmb = toCNY(p, last(b[k]).c), base = last(a[k]).c;
+        return { k, label: (b[k].model || '').split(' · ')[0], cn: base, loc: last(b[k]).c, rmb, prem: rmb != null ? rmb / base - 1 : null };
+      }).sort((x, y) => (y.prem ?? -9) - (x.prem ?? -9));
+      const prems = rows.map((r) => r.prem).filter((v) => v != null).sort((x, y) => x - y);
+      const med = prems.length ? prems[Math.floor((prems.length - 1) / 2)] / 2 + prems[Math.ceil((prems.length - 1) / 2)] / 2 : null;
+      html += `<div class="match"><div class="match-title">同款对比 · ${regionLabel(p.region)} vs 国内（${rows.length} 款，溢价中位数 ${pctStr(med)}）</div>
+        <table class="grid mini"><thead><tr><th>型号</th><th>国内</th><th>${regionLabel(p.region)}</th><th>折合人民币</th><th>相对国内</th></tr></thead><tbody>${rows.map((r) =>
+          `<tr><td>${esc(r.label)}</td><td class="num">¥${fmt(r.cn)}</td><td class="num">${sym(p)}${px(p, r.loc)}</td><td class="num">${r.rmb == null ? '--' : '¥' + fmt(r.rmb)}</td><td class="num">${pctStr(r.prem)}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+    return html;
+  }
+
+  // ---------- 4TB 基准池 ----------
+  function renderBench(e) {
+    const cat = e.kind === 'index' ? e : e.cat;
+    const card = $('#benchCard');
+    const meta = M.ssdMeta && M.ssdMeta.benchmarks && cat.compare && M.ssdMeta.benchmarks[cat.compare];
+    if (!meta || !meta.length) { card.hidden = true; return; }
+    const ca = M.categories.find((c) => c.region === 'CA' && c.compare === cat.compare);
+    const cn = M.categories.find((c) => c.region === 'CN' && c.compare === cat.compare);
+    const promo = activePromo();
+    card.hidden = false;
+    const base = (it) => (it.norm || '').split('|')[0];
+    const rows = meta.map((b) => {
+      const it = ca && ca.items.find((x) => x.bench && base(x) === b.model);
+      const live = it && last(it).day === last(ca).day;
+      const p = live ? last(it).c : null;
+      const [lo, hi] = b.anchor_cad || [];
+      let st = '<span class="muted">暂无自营现货</span>';
+      if (p != null && lo != null) {
+        st = p < lo ? `<span class="down">低于心理价 ${pctStr(p / lo - 1)}</span>`
+          : p <= hi ? '<span class="down">在心理价区间内</span>'
+          : `<span class="up">高出上沿 ${pctStr(p / hi - 1)}</span>`;
+      }
+      const peerKey = b.cn_peer || b.model;
+      const cnIt = cn && cn.items.find((x) => base(x) === peerKey && last(x).day === last(cn).day);
+      const mark = it && live ? markHtml(it) : '';
+      const hot = promo && mark;
+      return `<tr class="r${hot ? ' hot' : ''}${it && it.id === e.id ? ' current' : ''}"${it ? ` data-id="${esc(it.id)}"` : ''} title="${esc(b.note || '')}">
+        <td><span class="brand">${esc(b.label)}</span><span class="model">${esc(b.part)}</span></td>
+        <td>${esc(b.group)}</td>
+        <td class="tags-cell">${tagHtml({ tags: { pcie: b.pcie, nand: b.nand, hs: false }, nand_note: b.nand_note })}</td>
+        <td class="num">${p == null ? '--' : `C$${fmt(p)}`}${it && live && it.store ? `<span class="model">${esc(it.store)}</span>` : ''}</td>
+        <td class="num">${lo != null ? `C$${fmt(lo)}–${fmt(hi)}` : '--'}</td>
+        <td>${st}</td>
+        <td class="num">${b.target_cad ? `≤ C$${fmt(b.target_cad)}` : '--'}</td>
+        <td>${mark || '<span class="muted">--</span>'}</td>
+        <td class="num">${cnIt ? `¥${fmt(last(cnIt).c)}${b.cn_peer ? `<span class="model">${esc(b.cn_peer_label || '')}</span>` : ''}` : '<span class="muted">--</span>'}</td>
+      </tr>`;
+    }).join('');
+    $('#benchTable').innerHTML = `<thead><tr><th>型号 / 裸条料号</th><th>分组</th><th>规格</th><th>加拿大自营现价</th><th>心理好价（税前）</th><th>相对心理价</th><th>目标价</th><th>提醒</th><th>国内对应</th></tr></thead><tbody>${rows}</tbody>`;
+    $('#benchSub').innerHTML = promo
+      ? `<span class="promo">${esc(promo.name)}促销期：史低 / 阶段低 / 到价的型号已高亮</span>`
+      : '心理价和目标价在 scraper/ssd_catalog.json 里改';
+    $('#benchNote').innerHTML = '加拿大现价 = Best Buy 自营 + Canada Computers 有货的裸条版最低价（不含税）。“史低”= 本站记录以来最低，“阶段低”= 近 30 天最低，“到价”= 不高于目标价。'
+      + ' WD Blue SN5000 的 4TB 版用的是 QLC 颗粒（2TB 及以下是 TLC），所以和 P310 / NV3 一样不计入 TLC 大盘。';
   }
 
   // ---------- 报价头 ----------
@@ -283,6 +416,11 @@
         stats.push(stat('相对大盘', pctStr(vs)));
         stats.push(stat('大盘中位价', px(cat, last(cat).c)));
       }
+      if (e.bench && e.bench.anchor_cad) {
+        const [lo, hi] = e.bench.anchor_cad;
+        stats.push(stat('心理好价', `${px(e, lo)}–${px(e, hi)}`, lb.c <= hi ? 'down' : ''));
+      }
+      if (targetOf(e)) stats.push(stat('目标价', `≤ ${px(e, targetOf(e))}`, hitTarget(e) ? 'down' : ''));
     } else {
       stats.push(stat('记录天数', String(n)));
       if (e.msrp) stats.push(stat('首发价', `${sym(e)}${px(e, e.msrp.p)}`));
@@ -290,7 +428,7 @@
       stats.push(sn != null ? stat('当天报价', `${sn} 条`, sn < 3 ? 'down' : '') : stat('单位', unit(e)));
     }
 
-    const linkLabel = e.store ? `${e.store} ↗` : 'ZOL 产品页 ↗';
+    const linkLabel = e.store ? `${e.store} ↗` : /smzdm\.com/.test(e.url || '') ? '什么值得买爆料 ↗' : 'ZOL 产品页 ↗';
     const onlyHistory = (e.segments || []).length && (e.segments || []).every((s) => s.source === e.source);
     const hist = onlyHistory
       ? `${esc(e.source)}，数据截至 ${lb.day}；这个地区的该品类暂时没有每日现价来源`
@@ -302,8 +440,13 @@
           : hist && e.segments && e.segments.length ? `<br><span class="q-hist">历史：${hist}${staleSince(e) ? '' : `；之后为 ${esc(e.source)}，口径不同`}</span>`
           : hist ? `<br><span class="q-hist">${hist}</span>` : '') +
         (e.est && e.est.length ? `<br><span class="q-hist">${e.msrp ? `首发（${e.msrp.day}）` : e.est[0].day.slice(0, 7)}以来有 ${e.est.length} 个月没有实测数据，图上用灰带标出估算区间（非实测，悬停看依据），切到「全部」可看全程</span>` : '') +
-        (staleSince(e) ? `<br><span class="q-hist warn">⚠ 数据止于 ${staleSince(e)}，之后没有找到这个型号的报价（可能已停产或退市），下面的价格不是现价</span>` : '')
-      : `${regionLabel(cat.region)} · 所属 <span class="q-link" data-goto="${esc(cat.id)}">${esc(cat.name)} 大盘 →</span> · <a class="q-link" href="${esc(e.url)}" target="_blank" rel="noopener nofollow">${esc(linkLabel)}</a>`;
+        (staleSince(e) ? `<br><span class="q-hist warn">⚠ 数据止于 ${staleSince(e)}，之后没有找到这个型号的报价（可能已停产或退市），下面的价格不是现价</span>` : '') +
+        (e.eol && e.region !== 'CN' && !staleSince(e) ? '<br><span class="q-hist warn">已停产：现价多为清库存或第三方新品挂单（已剔除和美国价差过大、高于首发价 2.5 倍的挂单），仅供参考</span>' : '') +
+        (e.method && lb.src === e.source ? `<br><span class="q-hist">口径：${esc(e.method)}</span>` : '')
+      : `${regionLabel(cat.region)} · 所属 <span class="q-link" data-goto="${esc(cat.id)}">${esc(cat.name)} 大盘 →</span> · <a class="q-link" href="${esc(e.url)}" target="_blank" rel="noopener nofollow">${esc(linkLabel)}</a>` +
+        (e.tags ? `<br>${tagHtml(e)}${markHtml(e)}` : markHtml(e) ? `<br>${markHtml(e)}` : '') +
+        (e.offers && e.offers.length > 1 ? `<br><span class="q-hist">各渠道：${e.offers.map((o) => `<a class="q-link" href="${esc(o.url)}" target="_blank" rel="noopener nofollow">${esc(o.store)} ${sym(e)}${px(e, o.price)}</a>`).join(' · ')}</span>` : '') +
+        (e.bench ? `<br><span class="q-hist">4TB 基准池 · ${esc(e.bench.group)} · 裸条料号 ${esc(e.bench.part)}${e.bench.note ? ` · ${esc(e.bench.note)}` : ''}</span>` : '');
     const rmb = cat.region === 'GLOBAL' ? null : toCNY(e, lb.c);
     const rmbHint = rmb != null && e.currency !== 'CNY' ? `<span class="rmb">≈ ¥${fmt(rmb)}</span>` : '';
 
@@ -338,6 +481,8 @@
       return;
     }
     card.classList.remove('empty-table');
+    const tagged = cat.items.some((it) => it.tags);
+    renderTagFilter(tagged);
     const pts = isPoints(cat);
     const COLS = [
       { key: 'name', label: '品牌 / 型号' },
@@ -350,7 +495,8 @@
       { key: 'spark', label: '近30日', nosort: true },
     ];
     const avg = last(cat).c;
-    const rows = cat.items.map((it) => {
+    const shown = tagged ? cat.items.filter(tagMatch) : cat.items;
+    const rows = shown.map((it) => {
       const ch = dayChange(it);
       return {
         it,
@@ -368,9 +514,10 @@
     const val = (v) => (v == null ? -Infinity : v);
     rows.sort((a, b) => (key === 'name' ? a.name.localeCompare(b.name, 'zh') : val(a[key]) - val(b[key])) * dir);
 
+    const cnt = shown.length === cat.items.length ? `${cat.items.length} 款` : `筛选出 ${shown.length} / ${cat.items.length} 款`;
     $('#tableTitle').innerHTML = e.kind === 'index'
-      ? `${esc(cat.name)} · 跟踪型号<small>${cat.items.length} 款，点击查看细节</small>`
-      : `同类对比 · ${esc(cat.name)}<small>当前：${esc(e.name)}</small>`;
+      ? `${esc(cat.name)} · 跟踪型号<small>${cnt}，点击查看细节</small>`
+      : `同类对比 · ${esc(cat.name)}<small>当前：${esc(e.name)}${tagged ? ` · ${cnt}` : ''}</small>`;
 
     const head = `<tr>${COLS.map((c) => {
       const s = state.sort.key === c.key;
@@ -378,7 +525,7 @@
     }).join('')}</tr>`;
 
     const body = rows.map((r) => `<tr class="r${r.it.id === e.id ? ' current' : ''}${r.stale ? ' stale' : ''}" data-id="${esc(r.it.id)}" title="${esc(r.it.fullname || r.it.name)}${r.stale ? `（${r.it.bars[r.it.bars.length - 1].day} 之后未再出现）` : ''}">
-      <td><span class="brand">${esc(r.it.brand)}</span><span class="model">${esc(r.it.model)}</span></td>
+      <td><span class="brand">${esc(r.it.brand)}</span><span class="model">${esc(r.it.model)}</span>${tagged ? `<span class="tags-inline">${tagHtml(r.it)}</span>` : ''}${markHtml(r.it)}</td>
       <td class="num">${px(r.it, r.price)}</td>
       <td class="num ${cls(r.pct)}">${pctStr(r.pct)}</td>
       <td class="num ${cls(r.w)}">${pctStr(r.w)}</td>
@@ -388,7 +535,28 @@
       <td>${sparkline(r.it.bars.slice(-30))}</td>
     </tr>`).join('');
 
-    $('#table').innerHTML = `<thead>${head}</thead><tbody>${body}</tbody>`;
+    $('#table').innerHTML = `<thead>${head}</thead><tbody>${body || `<tr><td colspan="${COLS.length}" class="muted">没有符合筛选条件的型号</td></tr>`}</tbody>`;
+  }
+
+  // 固态标签筛选：接口 / 颗粒 / 散热形态
+  const FILTERS = [
+    { k: 'pcie', label: '接口', opts: [['', '全部'], ['4.0', 'PCIe 4.0'], ['5.0', 'PCIe 5.0']] },
+    { k: 'nand', label: '颗粒', opts: [['', '全部'], ['TLC-DRAM', 'TLC+DRAM'], ['TLC-HMB', '无缓 TLC'], ['QLC', 'QLC'], ['?', '未标注']] },
+    { k: 'hs', label: '散热', opts: [['', '全部'], ['0', '裸条（无马甲）'], ['1', '带散热马甲']] },
+  ];
+  function tagMatch(it) {
+    const f = state.tagFilter, t = it.tags || {};
+    if (f.pcie && t.pcie !== f.pcie) return false;
+    if (f.nand && (f.nand === '?' ? !!t.nand : t.nand !== f.nand)) return false;
+    if (f.hs && String(t.hs ? 1 : 0) !== f.hs) return false;
+    return true;
+  }
+  function renderTagFilter(show) {
+    const box = $('#tagFilter');
+    box.hidden = !show;
+    if (!show) return;
+    box.innerHTML = FILTERS.map((g) => `<div class="chips"><span class="k">${g.label}</span>${g.opts.map(([v, l]) =>
+      `<button class="chip${state.tagFilter[g.k] === v ? ' on' : ''}" data-k="${g.k}" data-v="${esc(v)}">${l}</button>`).join('')}</div>`).join('');
   }
 
   // ---------- K线图 ----------
@@ -446,6 +614,7 @@
       entity: e,
       est,
       msrp: e.msrp || null,
+      target: targetOf(e),
       // 首发价线：窗口里有估算区间或首发日时，纵轴把首发价也包进来；否则只在落在纵轴范围内时才画
       msrpFit: !!(e.msrp && (est.length || launchIn)),
       weekly,
@@ -605,6 +774,21 @@
         ctx.moveTo(lx, my - 5); ctx.lineTo(lx + 5, my); ctx.lineTo(lx, my + 5); ctx.lineTo(lx - 5, my); ctx.closePath();
         ctx.fill();
       }
+      ctx.font = mono;
+    }
+
+    // 目标价线（4TB 基准池）：落在纵轴范围内才画，不为了它压缩K线
+    if (view.target != null && view.target >= lo && view.target <= hi) {
+      const ty = Math.round(y(view.target)) + 0.5;
+      ctx.strokeStyle = C.down;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(pad.l, ty); ctx.lineTo(pad.l + pw, ty); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.font = '11px ' + cssVar('--mono');
+      ctx.fillStyle = C.down;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(`目标价 ${sym(e)}${px(e, view.target)}`, pad.l + 4, ty - 2);
       ctx.font = mono;
     }
 
@@ -898,6 +1082,7 @@
     renderInfo();
     drawChart();
     renderCompare(e);
+    renderBench(e);
     renderTable(e);
     document.title = `${e.name} ${sym(e)}${px(e, last(e).c)} · 装机行情`;
   }
@@ -999,6 +1184,18 @@
     if (tr) select(tr.dataset.id, { syncTab: true });
   });
 
+  $('#benchTable').addEventListener('click', (ev) => {
+    const tr = ev.target.closest('tr.r[data-id]');
+    if (tr) select(tr.dataset.id, { syncTab: true });
+  });
+
+  $('#tagFilter').addEventListener('click', (ev) => {
+    const b = ev.target.closest('.chip');
+    if (!b) return;
+    state.tagFilter[b.dataset.k] = b.dataset.v;
+    renderTable(M.byId[state.selected]);
+  });
+
   $('#tickerTrack').addEventListener('click', (ev) => {
     const t = ev.target.closest('.tick-item');
     if (t) select(t.dataset.id, { syncTab: true });
@@ -1054,6 +1251,8 @@
     'smzdm-cpu': '国内 CPU（什么值得买 · 京东好价）',
     gpuprix: '美国 / 加拿大显卡（GPUPrix）',
     'bestbuy-ca': '加拿大内存 / 固态 / CPU（Best Buy）',
+    'ca-bestbuy': '加拿大自营零售价（Best Buy 自营）',
+    'ca-canadacomputers': '加拿大自营零售价（Canada Computers）',
     dramexchange: '全球现货（DRAMeXchange）',
     fx: '汇率',
     'pcpartpicker-archive': '美国 / 加拿大历史追更（PCPartPicker 存档）',

@@ -59,7 +59,7 @@
   const GROUP_ORDER = ['内存', 'NVIDIA 显卡', 'AMD 显卡', 'Intel 显卡', '显卡', '处理器', '硬盘'];
   const gi = (c) => { const i = GROUP_ORDER.indexOf(c.group); return i < 0 ? 99 : i; };
   // 组内顺序：先按固定顺序，其余（显卡）按数据文件里的顺序，也就是 scraper/gpus.json 的型号顺序
-  const KEY_ORDER = ['ddr5', 'ddr5ch', 'ddr4', 'ddr4ch', 'ryzen9000', 'r5z5', 'r7z5', 'r9z5', 'ultra200s', 'u5al', 'u7al', 'u9al', 'ssd2t', 'ssd2tch'];
+  const KEY_ORDER = ['ddr5', 'ddr5ch', 'ddr4', 'ddr4ch', 'ryzen9000', 'r5z5', 'r7z5', 'r9z5', 'ultra200s', 'u5al', 'u7al', 'u9al', 'ssd2t', 'ssd2tch', 'ssd4t'];
   const strip = (id) => id.replace(/^(us|ca)-/, '').replace(/^5090d$/, '5090');
   const orderIdx = {};
   (raw.order || []).forEach((id, i) => { const k = strip(id); if (!(k in orderIdx)) orderIdx[k] = i; });
@@ -99,5 +99,7 @@
     fx, fxDay, fxLatest: fxDay ? fx[fxDay] : null,
     health: raw.health || {},
     estSources: (EST && EST.sources) || [],
+    // 固态基准池 / 促销节点（scraper/ssd_catalog.json）
+    ssdMeta: raw.ssd_meta || null,
   };
 })();

@@ -1,5 +1,5 @@
 {
-  "_说明": "显卡型号总清单（RTX 3050 到 RTX 5090 性能区间内的 N 卡 / A 卡 / I 卡）。各采集脚本都从这里取型号：gpuprix = GPUPrix 页面名（美国/加拿大现价）；pcpp = PCPartPicker 走势图里的芯片名（美国/加拿大历史，没有就留空）；match = 匹配商品标题的正则（国内京东好价、GPUPrix 报价共用，各型号之间必须互斥）；cn_key = 国内大盘 id（默认同 key）；cn_min/cn_max = 国内价格合理区间（过滤配件和整机）；launch = 开卖日（之前的预售挂牌价不算）。",
+  "_说明": "显卡型号总清单（RTX 3050 到 RTX 5090 性能区间内的 N 卡 / A 卡 / I 卡）。各采集脚本都从这里取型号：gpuprix = GPUPrix 页面名（美国/加拿大现价）；pcpp = PCPartPicker 走势图里的芯片名（美国/加拿大历史，没有就留空）；match = 匹配商品标题的正则（国内京东好价、GPUPrix 报价共用，各型号之间必须互斥）；cn_key = 国内大盘 id（默认同 key）；cn_min/cn_max = 国内价格合理区间（过滤配件和整机）；launch = 开卖日（之前的预售挂牌价不算）。 ticker = 进顶部滚动行情（当前在售主力型号）；eol = 已停产（加拿大 / 美国现价只剩第三方挂单时按首发价把关，不进滚动行情）；ca_retail = 加拿大现价改用自营渠道（Best Buy 自营 + Canada Computers，见 ca_retail.py），不再用 GPUPrix 的 amazon.ca 报价。",
   "gpus": [
     {
       "key": "3050",
@@ -10,7 +10,8 @@
       "pcpp": "geforce-rtx-3050-8gb",
       "match": "3050(?!\\s*Ti)",
       "cn_min": 800,
-      "cn_max": 4000
+      "cn_max": 4000,
+      "eol": true
     },
     {
       "key": "3060",
@@ -21,7 +22,8 @@
       "pcpp": "geforce-rtx-3060-12gb",
       "match": "3060(?!\\s*Ti)",
       "cn_min": 1000,
-      "cn_max": 5000
+      "cn_max": 5000,
+      "eol": true
     },
     {
       "key": "3060ti",
@@ -32,7 +34,8 @@
       "pcpp": "geforce-rtx-3060-ti",
       "match": "3060\\s*Ti",
       "cn_min": 1200,
-      "cn_max": 6000
+      "cn_max": 6000,
+      "eol": true
     },
     {
       "key": "3070",
@@ -43,7 +46,8 @@
       "pcpp": "geforce-rtx-3070",
       "match": "3070(?!\\s*Ti)",
       "cn_min": 1500,
-      "cn_max": 7000
+      "cn_max": 7000,
+      "eol": true
     },
     {
       "key": "3070ti",
@@ -54,7 +58,8 @@
       "pcpp": "geforce-rtx-3070-ti",
       "match": "3070\\s*Ti",
       "cn_min": 1800,
-      "cn_max": 8000
+      "cn_max": 8000,
+      "eol": true
     },
     {
       "key": "3080",
@@ -65,7 +70,8 @@
       "pcpp": "geforce-rtx-3080-10gb",
       "match": "3080(?!\\s*Ti)",
       "cn_min": 2000,
-      "cn_max": 10000
+      "cn_max": 10000,
+      "eol": true
     },
     {
       "key": "3080ti",
@@ -76,7 +82,8 @@
       "pcpp": "geforce-rtx-3080-ti",
       "match": "3080\\s*Ti",
       "cn_min": 2500,
-      "cn_max": 12000
+      "cn_max": 12000,
+      "eol": true
     },
     {
       "key": "3090",
@@ -87,7 +94,8 @@
       "pcpp": "geforce-rtx-3090",
       "match": "3090(?!\\s*Ti)",
       "cn_min": 3000,
-      "cn_max": 20000
+      "cn_max": 20000,
+      "eol": true
     },
     {
       "key": "3090ti",
@@ -98,7 +106,8 @@
       "pcpp": "geforce-rtx-3090-ti",
       "match": "3090\\s*Ti",
       "cn_min": 4000,
-      "cn_max": 25000
+      "cn_max": 25000,
+      "eol": true
     },
     {
       "key": "4060",
@@ -110,7 +119,8 @@
       "match": "4060(?!\\s*Ti)",
       "cn_min": 1200,
       "cn_max": 6000,
-      "launch": "2023-06-29"
+      "launch": "2023-06-29",
+      "eol": true
     },
     {
       "key": "4060ti",
@@ -122,7 +132,8 @@
       "match": "4060\\s*Ti",
       "cn_min": 1500,
       "cn_max": 8000,
-      "launch": "2023-05-24"
+      "launch": "2023-05-24",
+      "eol": true
     },
     {
       "key": "4070",
@@ -134,7 +145,8 @@
       "match": "4070(?!\\s*(Ti|S(UPER)?\\b))",
       "cn_min": 2500,
       "cn_max": 10000,
-      "launch": "2023-04-13"
+      "launch": "2023-04-13",
+      "eol": true
     },
     {
       "key": "4070s",
@@ -146,7 +158,8 @@
       "match": "4070\\s*S(UPER)?\\b",
       "cn_min": 3000,
       "cn_max": 12000,
-      "launch": "2024-01-17"
+      "launch": "2024-01-17",
+      "eol": true
     },
     {
       "key": "4070ti",
@@ -158,7 +171,8 @@
       "match": "4070\\s*Ti(?!\\s*S(UPER)?\\b)",
       "cn_min": 3500,
       "cn_max": 14000,
-      "launch": "2023-01-05"
+      "launch": "2023-01-05",
+      "eol": true
     },
     {
       "key": "4070tis",
@@ -170,7 +184,8 @@
       "match": "4070\\s*Ti\\s*S(UPER)?\\b",
       "cn_min": 4000,
       "cn_max": 16000,
-      "launch": "2024-01-24"
+      "launch": "2024-01-24",
+      "eol": true
     },
     {
       "key": "4080",
@@ -182,7 +197,8 @@
       "match": "4080(?!\\s*S(UPER)?\\b)",
       "cn_min": 5000,
       "cn_max": 25000,
-      "launch": "2022-11-16"
+      "launch": "2022-11-16",
+      "eol": true
     },
     {
       "key": "4080s",
@@ -194,7 +210,8 @@
       "match": "4080\\s*S(UPER)?\\b",
       "cn_min": 5000,
       "cn_max": 25000,
-      "launch": "2024-01-31"
+      "launch": "2024-01-31",
+      "eol": true
     },
     {
       "key": "4090",
@@ -206,7 +223,8 @@
       "match": "4090",
       "cn_min": 8000,
       "cn_max": 60000,
-      "launch": "2022-10-12"
+      "launch": "2022-10-12",
+      "eol": true
     },
     {
       "key": "5050",
@@ -230,7 +248,8 @@
       "match": "5060(?!\\s*Ti)",
       "cn_min": 1500,
       "cn_max": 8000,
-      "launch": "2025-05-19"
+      "launch": "2025-05-19",
+      "ca_retail": true
     },
     {
       "key": "5060ti",
@@ -242,7 +261,8 @@
       "match": "5060\\s*Ti",
       "cn_min": 2000,
       "cn_max": 15000,
-      "launch": "2025-04-16"
+      "launch": "2025-04-16",
+      "ca_retail": true
     },
     {
       "key": "5070",
@@ -254,7 +274,9 @@
       "match": "5070(?!\\s*Ti)",
       "cn_min": 3000,
       "cn_max": 20000,
-      "launch": "2025-03-05"
+      "launch": "2025-03-05",
+      "ticker": true,
+      "ca_retail": true
     },
     {
       "key": "5070ti",
@@ -266,7 +288,9 @@
       "match": "5070\\s*Ti",
       "cn_min": 4000,
       "cn_max": 25000,
-      "launch": "2025-02-20"
+      "launch": "2025-02-20",
+      "ticker": true,
+      "ca_retail": true
     },
     {
       "key": "5080",
@@ -278,7 +302,9 @@
       "match": "5080",
       "cn_min": 6000,
       "cn_max": 35000,
-      "launch": "2025-01-30"
+      "launch": "2025-01-30",
+      "ticker": true,
+      "ca_retail": true
     },
     {
       "key": "5090",
@@ -294,7 +320,9 @@
       "launch": "2025-01-30",
       "cn_key": "5090d",
       "cn_name": "RTX 5090 D",
-      "cn_spec": "GeForce RTX 5090 D 32G / D v2 24G（国行）"
+      "cn_spec": "GeForce RTX 5090 D 32G / D v2 24G（国行）",
+      "ticker": true,
+      "ca_retail": true
     },
     {
       "key": "6600",
@@ -305,7 +333,8 @@
       "pcpp": "radeon-rx-6600",
       "match": "6600(?!\\s*XT)",
       "cn_min": 800,
-      "cn_max": 4000
+      "cn_max": 4000,
+      "eol": true
     },
     {
       "key": "6600xt",
@@ -316,7 +345,8 @@
       "pcpp": "radeon-rx-6600-xt",
       "match": "6600\\s*XT",
       "cn_min": 900,
-      "cn_max": 4500
+      "cn_max": 4500,
+      "eol": true
     },
     {
       "key": "6650xt",
@@ -327,7 +357,8 @@
       "pcpp": null,
       "match": "6650\\s*XT",
       "cn_min": 1000,
-      "cn_max": 5000
+      "cn_max": 5000,
+      "eol": true
     },
     {
       "key": "6700xt",
@@ -338,7 +369,8 @@
       "pcpp": "radeon-rx-6700-xt",
       "match": "6700\\s*XT",
       "cn_min": 1200,
-      "cn_max": 6000
+      "cn_max": 6000,
+      "eol": true
     },
     {
       "key": "6750xt",
@@ -349,7 +381,8 @@
       "pcpp": null,
       "match": "6750\\s*XT",
       "cn_min": 1300,
-      "cn_max": 6500
+      "cn_max": 6500,
+      "eol": true
     },
     {
       "key": "6800",
@@ -360,7 +393,8 @@
       "pcpp": "radeon-rx-6800",
       "match": "6800(?!\\s*XT)",
       "cn_min": 1500,
-      "cn_max": 7000
+      "cn_max": 7000,
+      "eol": true
     },
     {
       "key": "6800xt",
@@ -371,7 +405,8 @@
       "pcpp": "radeon-rx-6800-xt",
       "match": "6800\\s*XT",
       "cn_min": 1800,
-      "cn_max": 8000
+      "cn_max": 8000,
+      "eol": true
     },
     {
       "key": "6900xt",
@@ -382,7 +417,8 @@
       "pcpp": "radeon-rx-6900-xt",
       "match": "6900\\s*XT",
       "cn_min": 2000,
-      "cn_max": 10000
+      "cn_max": 10000,
+      "eol": true
     },
     {
       "key": "6950xt",
@@ -393,7 +429,8 @@
       "pcpp": null,
       "match": "6950\\s*XT",
       "cn_min": 2200,
-      "cn_max": 11000
+      "cn_max": 11000,
+      "eol": true
     },
     {
       "key": "7600",
@@ -489,7 +526,8 @@
       "match": "9060\\s*XT",
       "cn_min": 1500,
       "cn_max": 7000,
-      "launch": "2025-06-05"
+      "launch": "2025-06-05",
+      "ca_retail": true
     },
     {
       "key": "9070",
@@ -501,7 +539,9 @@
       "match": "9070(?!\\s*(XT|GRE))",
       "cn_min": 2500,
       "cn_max": 12000,
-      "launch": "2025-03-06"
+      "launch": "2025-03-06",
+      "ticker": true,
+      "ca_retail": true
     },
     {
       "key": "9070gre",
@@ -525,7 +565,9 @@
       "match": "9070\\s*XT",
       "cn_min": 3000,
       "cn_max": 15000,
-      "launch": "2025-03-06"
+      "launch": "2025-03-06",
+      "ticker": true,
+      "ca_retail": true
     },
     {
       "key": "a580",
@@ -536,7 +578,8 @@
       "pcpp": null,
       "match": "A580",
       "cn_min": 600,
-      "cn_max": 3000
+      "cn_max": 3000,
+      "eol": true
     },
     {
       "key": "a750",
@@ -548,7 +591,8 @@
       "match": "A750",
       "cn_min": 700,
       "cn_max": 3500,
-      "launch": "2022-10-12"
+      "launch": "2022-10-12",
+      "eol": true
     },
     {
       "key": "a770",
@@ -560,7 +604,8 @@
       "match": "A770",
       "cn_min": 900,
       "cn_max": 4500,
-      "launch": "2022-10-12"
+      "launch": "2022-10-12",
+      "eol": true
     },
     {
       "key": "b570",

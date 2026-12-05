@@ -373,6 +373,60 @@ a.q-link { text-decoration: none; }
 
 .foot { color: var(--muted); font-size: 11px; line-height: 1.6; padding: 4px 4px 12px; }
 
+/* ---------- 固态标签 / 筛选 / 提醒 ---------- */
+.tag {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 5px;
+  font-size: 10px;
+  line-height: 16px;
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  white-space: nowrap;
+}
+.tag:first-child { margin-left: 0; }
+.tag.tag-q { color: #f0a020; border-color: rgba(240, 160, 32, 0.45); }
+.tag.tag-u { color: var(--muted); border-style: dashed; }
+.tags-inline { margin-left: 8px; }
+.q-sub .tag { margin: 4px 4px 0 0; }
+.mark {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 5px;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 16px;
+  border-radius: 3px;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+.mark-atl { color: #fff; background: var(--down); }
+.mark-low { color: var(--down); border: 1px solid var(--down); }
+.mark-t { color: #fff; background: var(--accent); }
+.tag-filter { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0 16px 10px; }
+.chips { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.chips .k { color: var(--muted); font-size: 12px; margin-right: 2px; }
+.chip {
+  font-size: 12px;
+  padding: 2px 9px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.chip:hover { color: var(--text); }
+.chip.on { color: var(--text); background: var(--panel-2); border-color: var(--accent); }
+.bench-card { padding: 12px 0 8px; }
+.bench-card .grid td .model { display: block; margin-left: 0; }
+.bench-card .grid td.num .model { text-align: right; }
+.grid tr.hot td { background: var(--down-bg); }
+.tags-cell { text-align: left !important; }
+.promo { color: var(--down); font-weight: 500; }
+.match { margin-top: 10px; }
+.match-title { color: var(--text-2); font-size: 12px; margin-bottom: 4px; }
+.grid.mini { font-size: 12px; }
+.grid.mini th, .grid.mini td { padding: 4px 10px; cursor: default; }
+
 /* ---------- 窄屏 ---------- */
 @media (max-width: 1100px) {
   .quote { grid-template-columns: 1fr auto; }

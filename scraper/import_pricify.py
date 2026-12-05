@@ -32,8 +32,30 @@ SPECS = {
     'ddr5': ('rams.live', [r'DDR5', r'\(2x16GB\)', r'6000'], 'DDR5-6000 2x16GB'),
     'ddr4': ('rams.live', [r'DDR4', r'\(2x16GB\)', r'3200'], 'DDR4-3200 2x16GB'),
     'ssd2t': ('ssd.live', [r'\b2TB\b', r'NVMe'], '2TB NVMe'),
+    'ssd4t': ('ssd.live', [r'\b4TB\b', r'NVMe'], '4TB NVMe（PCIe 4.0 TLC）'),
 }
 SPEC_EXCLUDE = re.compile(r'portable|external|laptop|SODIMM|enclosure', re.I)
+# 固态：和加拿大 / 国内同一套规则——排除 2230 / 2242 小尺寸，同款只算一次；4TB 大盘只算 PCIe 4.0 的非 QLC 盘
+SSD_EXCLUDE = re.compile(r'\b22(?:30|42)\b', re.I)
+SSD_INDEX_RULE = {'ssd4t': {'exclude_nand': ['QLC'], 'exclude_pcie': ['5.0']}}
+NEW_US = {  # 美国还没有的大盘：按这里新建
+    'ssd4t': {'group': '硬盘', 'name': '4TB 固态', 'code': 'SSD-4T', 'spec': 'M.2 NVMe 4TB · 大盘只算 PCIe 4.0 TLC',
+              'compare': 'ssd4t'},
+}
+
+
+def ssd_values(key, products, cap):
+    import normalize as nz
+    rows = []
+    for x in products:
+        if SSD_EXCLUDE.search(x['name']):
+            continue
+        info = nz.ssd_info(x['name'], cap=cap)
+        if not nz.index_eligible(info, SSD_INDEX_RULE.get(key)):
+            continue
+        rows.append({'key': info['key'], 'price': x['typical_price_end']})
+    keep, _ = nz.fence(nz.dedup_min(rows, key=lambda r: r['key']))
+    return [r['price'] for r in keep]
 
 
 def get_json(url):
@@ -120,9 +142,13 @@ def main():
             if vals:
                 pts.setdefault(f"us-{it['cat']}", {})[end] = (round(statistics.median(vals)), f"{label}：同档 {len(vals)} 款中位数", LINK)
         for key, (site, pats, desc) in SPECS.items():
-            vals = [x['typical_price_end'] for x in docs.get(site, {}).get('products', [])
-                    if all(re.search(q, x['name'], re.I) for q in pats) and not SPEC_EXCLUDE.search(x['name'])
-                    and x.get('typical_price_end')]
+            prods = [x for x in docs.get(site, {}).get('products', [])
+                     if all(re.search(q, x['name'], re.I) for q in pats) and not SPEC_EXCLUDE.search(x['name'])
+                     and x.get('typical_price_end')]
+            if key.startswith('ssd'):
+                vals = ssd_values(key, prods, key[3:].upper().replace('T', 'TB'))
+            else:
+                vals = [x['typical_price_end'] for x in prods]
             if len(vals) >= 3:
                 pts.setdefault(f'us-{key}', {})[end] = (round(statistics.median(vals)),
                                                         f'{label}：{desc} {len(vals)} 款中位数', LINK)
@@ -132,6 +158,9 @@ def main():
     total, touched = 0, []
     for cid, p in pts.items():
         e = ents.get(cid)
+        if not e and cid[3:] in NEW_US:
+            e = ents[cid] = dict(NEW_US[cid[3:]], kind='index', region='US', currency='USD', decimals=0,
+                                 index_mode='median', source=SOURCE, url=LINK, bars=[])
         if not e:
             continue
         # 只补 PCPartPicker 历史之后的空白，不和已有日线交错

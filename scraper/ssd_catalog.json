@@ -1,0 +1,67 @@
+{
+  "_说明": "固态硬盘型号字典（SKU 归一化用）。同一型号不同卖家 / 不同标题的商品，按 key + 容量 归成一款，同一天只取最低的有效自营现货价。match = 英文标题正则（含料号），cn_match = 国内标题正则；pcie / nand 是已核实的规格，拿不准的不填（页面显示为“未标注”）。nand: TLC-DRAM = TLC + 独立缓存；TLC-HMB = 无缓 TLC（借用内存做缓存）；QLC。nand_by_cap 用于同系列不同容量颗粒不同的情况（如 WD Blue SN5000 4TB 是 QLC，2TB 及以下是 TLC）。hs_parts = 带散热马甲版的料号片段。",
+  "_出处": "颗粒类型依据各型号评测：SN5000 4TB 为 Kioxia BiCS6 QLC（Tom's Hardware / ComputerBase）；SN5100 为 BiCS8 QLC（StorageReview）；Samsung 990（MZ-V9V）多数评测认定为 QLC + HMB（Tom's Hardware / TweakTown）；Teamgroup MP44 4TB 为 YMTC 232 层 TLC + HMB（PC Gamer / Tom's Hardware）；Crucial P310 为 Micron 232 层 QLC + HMB（Tom's Hardware / KitGuru）。",
+  "models": [
+    { "key": "wd-sn850x", "brand": "WD", "label": "WD_BLACK SN850X", "match": "SN\\s*850X|WDS\\d{3}T2X[0H]E|WDBB9G", "cn_match": "SN\\s*850X", "pcie": "4.0", "nand": "TLC-DRAM", "hs_parts": "T2XHE" },
+    { "key": "wd-sn8100", "brand": "WD", "label": "WD_BLACK SN8100", "match": "SN\\s*8100|WDS\\d{3}T1X[0H]M", "cn_match": "SN\\s*8100", "pcie": "5.0", "nand": "TLC-DRAM", "hs_parts": "T1XHM" },
+    { "key": "wd-sn7100", "brand": "WD", "label": "WD_BLACK SN7100", "match": "SN\\s*7100", "cn_match": "SN\\s*7100", "pcie": "4.0", "nand": "TLC-HMB" },
+    { "key": "wd-sn770", "brand": "WD", "label": "WD_BLACK SN770", "match": "SN\\s*770(?!\\d)|WDS\\d{3}T3X0E", "cn_match": "SN\\s*770(?!\\d)", "pcie": "4.0", "nand": "TLC-HMB" },
+    { "key": "wd-sn5000", "brand": "WD", "label": "WD Blue SN5000", "match": "SN\\s*5000(?!\\d)|WDS\\d{3}T4B0E", "cn_match": "SN\\s*5000(?!\\d)", "pcie": "4.0", "nand": "TLC-HMB", "nand_by_cap": { "4TB": "QLC" } },
+    { "key": "wd-sn5100", "brand": "WD", "label": "WD Blue SN5100", "match": "SN\\s*5100|WDS\\d{3}T5B0E", "cn_match": "SN\\s*5100", "pcie": "4.0", "nand": "QLC" },
+    { "key": "sandisk-gxpro850x", "brand": "SanDisk", "label": "SanDisk Optimus GX PRO 850X", "match": "GX\\s*PRO\\s*850X|SDSP81\\d{3}", "pcie": "4.0", "nand": "TLC-DRAM", "hs_parts": "SDSP81\\d{3}TAH" },
+    { "key": "sandisk-gxpro8100", "brand": "SanDisk", "label": "SanDisk Optimus GX PRO 8100", "match": "GX\\s*PRO\\s*8100|SDSP82\\d{3}", "pcie": "5.0", "nand": "TLC-DRAM", "hs_parts": "SDSP82\\d{3}TAH" },
+    { "key": "sandisk-gx7100", "brand": "SanDisk", "label": "SanDisk Optimus GX 7100", "match": "(?<!PRO\\s)GX\\s*7100(?!M)|SDSP71\\d{3}TAN", "pcie": "4.0", "nand": "TLC-HMB" },
+    { "key": "sandisk-optimus5100", "brand": "SanDisk", "label": "SanDisk Optimus 5100", "match": "Optimus\\s*5100|SDSP51\\d{3}", "pcie": "4.0", "nand": "QLC" },
+    { "key": "samsung-9100pro", "brand": "Samsung", "label": "Samsung 9100 PRO", "match": "9100\\s*PRO|MZ-?VAP", "cn_match": "9100\\s*PRO", "pcie": "5.0", "nand": "TLC-DRAM", "hs_parts": "MZ-?VAP\\w{3}CW" },
+    { "key": "samsung-990pro", "brand": "Samsung", "label": "Samsung 990 PRO", "match": "990\\s*PRO|MZ-?V9P", "cn_match": "990\\s*PRO", "pcie": "4.0", "nand": "TLC-DRAM", "hs_parts": "MZ-?V9P\\w{3}CW" },
+    { "key": "samsung-990evoplus", "brand": "Samsung", "label": "Samsung 990 EVO Plus", "match": "990\\s*EVO\\s*Plus|MZ-?V9S", "cn_match": "990\\s*EVO\\s*Plus", "pcie": "4.0", "nand": "TLC-HMB" },
+    { "key": "samsung-990evo", "brand": "Samsung", "label": "Samsung 990 EVO", "match": "990\\s*EVO(?!\\s*Plus)|MZ-?V9E", "cn_match": "990\\s*EVO(?!\\s*Plus)", "pcie": "4.0", "nand": "TLC-HMB" },
+    { "key": "samsung-990", "brand": "Samsung", "label": "Samsung 990", "match": "Samsung\\s+(?:SSD\\s+)?990(?!\\s*(?:PRO|EVO))\\b|MZ-?V9V", "pcie": "4.0", "nand": "QLC" },
+    { "key": "crucial-t705", "brand": "Crucial", "label": "Crucial T705", "match": "\\bT705\\b", "pcie": "5.0", "nand": "TLC-DRAM" },
+    { "key": "crucial-t700", "brand": "Crucial", "label": "Crucial T700", "match": "\\bT700\\b", "pcie": "5.0", "nand": "TLC-DRAM" },
+    { "key": "crucial-t710", "brand": "Crucial", "label": "Crucial T710", "match": "\\bT710\\b", "pcie": "5.0" },
+    { "key": "crucial-t500", "brand": "Crucial", "label": "Crucial T500", "match": "\\bT500\\b", "cn_match": "T500", "pcie": "4.0", "nand": "TLC-DRAM" },
+    { "key": "crucial-p310", "brand": "Crucial", "label": "Crucial P310", "match": "\\bP310\\b", "cn_match": "P310", "pcie": "4.0", "nand": "QLC" },
+    { "key": "crucial-p3plus", "brand": "Crucial", "label": "Crucial P3 Plus", "match": "\\bP3\\s*Plus|CT\\d+P3PSSD", "cn_match": "P3\\s*Plus", "pcie": "4.0", "nand": "QLC" },
+    { "key": "kingston-nv3", "brand": "Kingston", "label": "Kingston NV3", "match": "\\bNV3\\b|SNV3S", "cn_match": "NV3(?!\\d)", "pcie": "4.0", "nand": "QLC", "nand_note": "金士顿不承诺 NV 系列的颗粒类型，常见为 QLC" },
+    { "key": "kingston-kc3000", "brand": "Kingston", "label": "Kingston KC3000", "match": "KC3000|SKC3000", "cn_match": "KC3000", "pcie": "4.0", "nand": "TLC-DRAM" },
+    { "key": "kingston-renegade-g5", "brand": "Kingston", "label": "Kingston FURY Renegade G5", "match": "Renegade\\s*G5|SFYR2S", "pcie": "5.0", "nand": "TLC-DRAM" },
+    { "key": "kingston-renegade", "brand": "Kingston", "label": "Kingston FURY Renegade", "match": "Renegade(?!\\s*G5)|SFYR[DS]", "pcie": "4.0", "nand": "TLC-DRAM" },
+    { "key": "lexar-nm790", "brand": "Lexar", "label": "Lexar NM790", "match": "NM\\s*790|LNM790", "cn_match": "NM\\s*790", "pcie": "4.0", "nand": "TLC-HMB" },
+    { "key": "lexar-nq780", "brand": "Lexar", "label": "Lexar NQ780", "match": "NQ\\s*780|LNQ780", "cn_match": "NQ\\s*780", "pcie": "4.0", "nand": "QLC" },
+    { "key": "lexar-nm990", "brand": "Lexar", "label": "Lexar NM990", "match": "NM\\s*990|LNM990", "cn_match": "NM\\s*990", "pcie": "5.0" },
+    { "key": "lexar-nm1090", "brand": "Lexar", "label": "Lexar NM1090", "match": "NM\\s*1090|LNM109", "cn_match": "NM\\s*1090", "pcie": "5.0" },
+    { "key": "team-mp44q", "brand": "Teamgroup", "label": "Teamgroup MP44Q", "match": "MP44Q|TM8FPQ", "pcie": "4.0", "nand": "QLC" },
+    { "key": "team-mp44l", "brand": "Teamgroup", "label": "Teamgroup MP44L", "match": "MP44L|TM8FPK", "pcie": "4.0" },
+    { "key": "team-mp44", "brand": "Teamgroup", "label": "Teamgroup MP44", "match": "MP44(?![QLS\\w])|TM8FPW", "pcie": "4.0", "nand": "TLC-HMB" },
+    { "key": "seagate-fc530r", "brand": "Seagate", "label": "Seagate FireCuda 530R", "match": "FireCuda\\s*530R", "pcie": "4.0", "nand": "TLC-DRAM" },
+    { "key": "seagate-fc540", "brand": "Seagate", "label": "Seagate FireCuda 540", "match": "FireCuda\\s*540", "pcie": "5.0", "nand": "TLC-DRAM" },
+    { "key": "solidigm-p44pro", "brand": "Solidigm", "label": "Solidigm P44 Pro", "match": "P44\\s*Pro", "pcie": "4.0", "nand": "TLC-DRAM" },
+    { "key": "skhynix-p41", "brand": "SK hynix", "label": "SK hynix Platinum P41", "match": "P41\\b", "pcie": "4.0", "nand": "TLC-DRAM" },
+    { "key": "zhitai-tiplus7100", "brand": "致态", "label": "致态 TiPlus7100", "match": "TiPlus\\s*7100(?!s)", "cn_match": "TiPlus\\s*7100(?!s)", "pcie": "4.0", "nand": "TLC-HMB" },
+    { "key": "zhitai-tiplus7100s", "brand": "致态", "label": "致态 TiPlus7100s", "match": "TiPlus\\s*7100s", "cn_match": "TiPlus\\s*7100s", "pcie": "4.0" },
+    { "key": "zhitai-ti600", "brand": "致态", "label": "致态 Ti600", "match": "\\bTi600", "cn_match": "Ti600", "pcie": "4.0" }
+  ],
+
+  "benchmarks": {
+    "_说明": "4TB 基准池（首批重点监控型号，标准裸条料号）。anchor_cad = 加拿大税前心理好价区间，target_cad = 到价提醒线（≤ 即高亮）。分组沿用规划；颗粒以 models 里核实过的为准（WD Blue SN5000 4TB 实际是 QLC，所以它不计入 TLC 大盘）。cn_peer = 国内对应型号。",
+    "ssd4t": [
+      { "model": "wd-sn5000", "group": "主流性价比", "part": "WDS400T4B0E", "anchor_cad": [470, 530], "target_cad": 520, "note": "单面颗粒发热低，仓库盘 / 游戏副盘；注意 4TB 版是 QLC" },
+      { "model": "team-mp44", "group": "主流性价比", "part": "TM8FPW004T0C101", "anchor_cad": [480, 540], "note": "排除 MP44Q（QLC）" },
+      { "model": "wd-sn850x", "group": "旗舰高性能", "part": "WDS400T2X0E", "anchor_cad": [550, 620], "target_cad": 600, "note": "带马甲版料号 WDS400T2XHE 单独计" },
+      { "model": "samsung-990pro", "group": "旗舰高性能", "part": "MZ-V9P4T0B", "anchor_cad": [580, 640], "cn_peer": "zhitai-tiplus7100", "note": "旗舰综合标杆" },
+      { "model": "lexar-nm790", "group": "旗舰高性能", "part": "LNM790X004T", "anchor_cad": [520, 580], "note": "单面设计，温控好" },
+      { "model": "crucial-p310", "group": "入门对照（QLC）", "part": "CT4000P310SSD8", "anchor_cad": [420, 460], "note": "只作入门参考，不计入 TLC 大盘" },
+      { "model": "kingston-nv3", "group": "入门对照（QLC）", "part": "SNV3S/4000G", "anchor_cad": [420, 460], "note": "只作入门参考，不计入 TLC 大盘" }
+    ]
+  },
+
+  "promos": {
+    "_说明": "促销节点（月-日，含首尾）。在这些日子里，4TB 基准池会高亮处于史低 / 阶段低的型号。",
+    "windows": [
+      { "name": "黑五 / 网一", "from": "11-20", "to": "12-03" },
+      { "name": "节礼日", "from": "12-20", "to": "01-05" },
+      { "name": "Prime Day", "from": "07-08", "to": "07-17" }
+    ]
+  }
+}
