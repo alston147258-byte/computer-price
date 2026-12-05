@@ -20,6 +20,8 @@ jobs:
       TZ: America/Vancouver
       PYTHONUTF8: '1'
       NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      # Pricify 周数据通过 GitHub API 列目录；带上仓库令牌，免得共用 IP 被限流
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       # 取开始运行时最新的 main（排队期间重试任务可能已经提交了数据），不是触发时的旧版本
       - uses: actions/checkout@v4

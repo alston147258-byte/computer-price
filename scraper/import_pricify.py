@@ -59,7 +59,13 @@ def ssd_values(key, products, cap):
 
 
 def get_json(url):
-    req = urllib.request.Request(url, headers={'User-Agent': 'pc-parts-price-history/1.0'})
+    headers = {'User-Agent': 'pc-parts-price-history/1.0'}
+    # 云端任务里带上仓库自带的 GITHUB_TOKEN：未认证的 GitHub API 每小时 60 次、按 IP 计，
+    # 共用 IP 的运行器经常被别人用光（2026-12-05 出现过 403 rate limit exceeded）
+    token = os.environ.get('GITHUB_TOKEN', '').strip()
+    if token and url.startswith('https://api.github.com/'):
+        headers['Authorization'] = f'Bearer {token}'
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read())
 
