@@ -165,38 +165,44 @@
     {
       "region": "US",
       "key": "ddr5x32",
-      "top": null,
-      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.23.usd.ram.ddr5.6000.2x32768.36d13afa155fa6832cd788c57936a5e7.png"
+      "top": 3000,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.23.usd.ram.ddr5.6000.2x32768.36d13afa155fa6832cd788c57936a5e7.png",
+      "top_auto": true
     },
     {
       "region": "US",
       "key": "ddr4x32",
-      "top": null,
-      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.23.usd.ram.ddr4.3200.2x32768.e21efde57ce7e0aef601e3fb5e6aba6a.png"
+      "top": 1500,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.23.usd.ram.ddr4.3200.2x32768.e21efde57ce7e0aef601e3fb5e6aba6a.png",
+      "top_auto": true
     },
     {
       "region": "US",
       "key": "ddr4x8",
-      "top": null,
-      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.23.usd.ram.ddr4.3600.2x8192.a4284a09a54d7f982d0ed43e0d3718b8.png"
+      "top": 300,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.23.usd.ram.ddr4.3600.2x8192.a4284a09a54d7f982d0ed43e0d3718b8.png",
+      "top_auto": true
     },
     {
       "region": "CA",
       "key": "ddr5x32",
-      "top": null,
-      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.19.cad.ram.ddr5.6000.2x32768.f11b7e4c68840dc70d019c4a575a12a5.png"
+      "top": 3000,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.19.cad.ram.ddr5.6000.2x32768.f11b7e4c68840dc70d019c4a575a12a5.png",
+      "top_auto": true
     },
     {
       "region": "CA",
       "key": "ddr4x32",
-      "top": null,
-      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.19.cad.ram.ddr4.3200.2x32768.75ae1c6ade03905ad09c8799862f497f.png"
+      "top": 1500,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.19.cad.ram.ddr4.3200.2x32768.75ae1c6ade03905ad09c8799862f497f.png",
+      "top_auto": true
     },
     {
       "region": "CA",
       "key": "ddr4x8",
-      "top": null,
-      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.19.cad.ram.ddr4.3600.2x8192.20b0465ce6620c02318748df3d0bfedb.png"
+      "top": 600,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.19.cad.ram.ddr4.3600.2x8192.20b0465ce6620c02318748df3d0bfedb.png",
+      "top_auto": true
     },
     {
       "region": "CA",
