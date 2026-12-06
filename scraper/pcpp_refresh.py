@@ -28,7 +28,10 @@ PAGES = [(region, host, kind)
 # 非显卡图名 → 大盘 key
 OTHER = [
     (r'\.ram\.ddr5\.6000\.2x16384\.', 'ddr5'),
+    (r'\.ram\.ddr5\.6000\.2x32768\.', 'ddr5x32'),
     (r'\.ram\.ddr4\.3200\.2x16384\.', 'ddr4'),
+    (r'\.ram\.ddr4\.3200\.2x32768\.', 'ddr4x32'),
+    (r'\.ram\.ddr4\.3600\.2x8192\.', 'ddr4x8'),  # PCPartPicker 没有 DDR4-3200 2×8GB 的图；DDR5 2×8GB 也没有
     (r'\.storage\.ssdm2nvme\.2000\.', 'ssd2t'),
     (r'\.cpu\.zen_5\.ryzen-5\.am5\.', 'r5z5'),
     (r'\.cpu\.zen_5\.ryzen-7\.am5\.', 'r7z5'),
@@ -103,14 +106,21 @@ def refresh(max_snaps_per_page=2):
 
     with open(STATE, 'w', encoding='utf-8') as f:
         json.dump(state, f, ensure_ascii=False, indent=1)
+    # 配置里新加的非显卡大盘（手动写进 pcpp_charts.json 的图，如 2026-12 新增的 8G×2 / 32G×2 内存）还没建：也导入一次
+    ents = fp.load_history()['entities']
+    pending = sorted({f"{c['region'].lower()}-{c['key']}" for c in conf['charts'] if c['key'] in conf.get('meta', {})}
+                     - set(ents))
     if added:
         with open(CONF, 'w', encoding='utf-8') as f:
             json.dump(conf, f, ensure_ascii=False, indent=2)
         fp.log(f'[PCPP追更] 发现 {len(added)} 张新走势图：{", ".join(sorted(set(added)))}，开始导入')
-        import import_pcpartpicker
-        import_pcpartpicker.main()
+    elif pending:
+        fp.log(f'[PCPP追更] 配置里有还没建的大盘：{", ".join(pending)}，开始导入')
     else:
         fp.log(f'[PCPP追更] 检查了 {checked} 个走势页，没有新存档')
+    if added or pending:
+        import import_pcpartpicker
+        import_pcpartpicker.main()
     return len(added)
 
 

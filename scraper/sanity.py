@@ -150,7 +150,31 @@ def _bar_on(it, day):
     return None
 
 
+MIGRATION_RAM_SIZES = '2026-12-ram-sizes'
+# 2026-12 新增 8G×2 / 32G×2 之后，原来的 “DDR5 内存 / DDR4 内存” 改名标明是 16G×2。
+# 国内 / 加拿大的名字每次采集都按 sources.json 写，美国的只在新建时按 pcpp_charts.json 写，所以这里改一次。
+RAM_RENAME = {'DDR5 内存': 'DDR5 内存 16G×2', 'DDR4 内存': 'DDR4 内存 16G×2'}
+
+
 def migrate(history, log=print):
+    _migrate_ca_retail(history, log)
+    _migrate_ram_sizes(history, log)
+
+
+def _migrate_ram_sizes(history, log=print):
+    done = history.setdefault('migrations', [])
+    if MIGRATION_RAM_SIZES in done:
+        return
+    n = 0
+    for k, e in history.get('entities', {}).items():
+        if e.get('kind') == 'index' and e.get('compare') in ('ddr5', 'ddr4') and e.get('name') in RAM_RENAME:
+            e['name'] = RAM_RENAME[e['name']]
+            n += 1
+    done.append(MIGRATION_RAM_SIZES)
+    log(f'[迁移] {MIGRATION_RAM_SIZES}：{n} 个 16G×2 内存大盘改名')
+
+
+def _migrate_ca_retail(history, log=print):
     """2026-12：加拿大改用自营渠道、SKU 去重、异常值熔断之后，把旧数据按新规则清理一遍。
     1. Best Buy 时期（含第三方卖家）的加拿大内存 / 固态 / CPU 大盘：按新规则（排除 2230 / OEM 等、
        同款只取最低价、熔断离群价）重算，标成「Best Buy 加拿大（含第三方卖家，旧口径）」；删掉旧的逐 SKU 条目。

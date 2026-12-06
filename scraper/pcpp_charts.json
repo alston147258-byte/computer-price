@@ -12,17 +12,38 @@
     "_说明": "本地还没有这个大盘时，用这里的信息新建（美国 / 加拿大的内存、固态、CPU）。",
     "ddr5": {
       "group": "内存",
-      "name": "DDR5 内存",
+      "name": "DDR5 内存 16G×2",
       "code": "DDR5",
       "spec": "DDR5-6000 2×16GB 套条",
       "compare": "ddr5"
     },
+    "ddr5x32": {
+      "group": "内存",
+      "name": "DDR5 内存 32G×2",
+      "code": "DDR5-2x32",
+      "spec": "DDR5-6000 2×32GB 套条",
+      "compare": "ddr5x32"
+    },
     "ddr4": {
       "group": "内存",
-      "name": "DDR4 内存",
+      "name": "DDR4 内存 16G×2",
       "code": "DDR4",
       "spec": "DDR4-3200 2×16GB 套条",
       "compare": "ddr4"
+    },
+    "ddr4x8": {
+      "group": "内存",
+      "name": "DDR4 内存 8G×2",
+      "code": "DDR4-2x8",
+      "spec": "DDR4-3200/3600 2×8GB 套条",
+      "compare": "ddr4x8"
+    },
+    "ddr4x32": {
+      "group": "内存",
+      "name": "DDR4 内存 32G×2",
+      "code": "DDR4-2x32",
+      "spec": "DDR4-3200/3600 2×32GB 套条",
+      "compare": "ddr4x32"
     },
     "ssd2t": {
       "group": "硬盘",
@@ -140,6 +161,42 @@
       "key": "ddr4",
       "top": 600,
       "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.10.10.cad.ram.ddr4.3200.2x16384.62d8c06d1610124e233533e9337fc203.png"
+    },
+    {
+      "region": "US",
+      "key": "ddr5x32",
+      "top": null,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.23.usd.ram.ddr5.6000.2x32768.36d13afa155fa6832cd788c57936a5e7.png"
+    },
+    {
+      "region": "US",
+      "key": "ddr4x32",
+      "top": null,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.23.usd.ram.ddr4.3200.2x32768.e21efde57ce7e0aef601e3fb5e6aba6a.png"
+    },
+    {
+      "region": "US",
+      "key": "ddr4x8",
+      "top": null,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.23.usd.ram.ddr4.3600.2x8192.a4284a09a54d7f982d0ed43e0d3718b8.png"
+    },
+    {
+      "region": "CA",
+      "key": "ddr5x32",
+      "top": null,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.19.cad.ram.ddr5.6000.2x32768.f11b7e4c68840dc70d019c4a575a12a5.png"
+    },
+    {
+      "region": "CA",
+      "key": "ddr4x32",
+      "top": null,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.19.cad.ram.ddr4.3200.2x32768.75ae1c6ade03905ad09c8799862f497f.png"
+    },
+    {
+      "region": "CA",
+      "key": "ddr4x8",
+      "top": null,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.11.19.cad.ram.ddr4.3600.2x8192.20b0465ce6620c02318748df3d0bfedb.png"
     },
     {
       "region": "CA",

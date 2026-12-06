@@ -31,6 +31,11 @@ PRO = re.compile(r'\bPRO\b|RTX A\d|Ada\b|Quadro|FirePro|Instinct|L40|Workstation
 SPECS = {
     'ddr5': ('rams.live', [r'DDR5', r'\(2x16GB\)', r'6000'], 'DDR5-6000 2x16GB'),
     'ddr4': ('rams.live', [r'DDR4', r'\(2x16GB\)', r'3200'], 'DDR4-3200 2x16GB'),
+    # 8G×2 / 32G×2（2026-12 新增）。美国大盘由 PCPartPicker 读图新建；DDR5 2x8GB 每周只有一两款，凑不够 3 款不出数
+    'ddr5x8': ('rams.live', [r'DDR5', r'\(2x8GB\)', r'6000'], 'DDR5-6000 2x8GB'),
+    'ddr5x32': ('rams.live', [r'DDR5', r'\(2x32GB\)', r'6000'], 'DDR5-6000 2x32GB'),
+    'ddr4x8': ('rams.live', [r'DDR4', r'\(2x8GB\)', r'3200|3600'], 'DDR4-3200/3600 2x8GB'),
+    'ddr4x32': ('rams.live', [r'DDR4', r'\(2x32GB\)', r'3200|3600'], 'DDR4-3200/3600 2x32GB'),
     'ssd2t': ('ssd.live', [r'\b2TB\b', r'NVMe'], '2TB NVMe'),
     'ssd4t': ('ssd.live', [r'\b4TB\b', r'NVMe'], '4TB NVMe（PCIe 4.0 TLC）'),
 }

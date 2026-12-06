@@ -59,7 +59,9 @@ MAP = {
     'u7al':    (['cpu|ULTRA7265K', 'cpu|ULTRA7270KPLUS'], 1, '265K / 270K Plus 的中位数'),
     'u9al':    (['cpu|ULTRA9285K'], 1, '285K'),
     'ddr5':    (['memory|FROCLOUDDDR516GX2'], 32, '16G×2 按每 GB 价折算为 32GB'),
+    'ddr5x32': (['memory|FROCLOUDDDR532GX2'], 64, '32G×2 按每 GB 价折算为 64GB'),
     'ddr4':    (['memory|FROCLOUDDDR416GX2'], 32, '16G×2 按每 GB 价折算为 32GB'),
+    'ddr4x8':  (['memory|FROCLOUDDDR48GX2'], 16, '8G×2 按每 GB 价折算为 16GB'),
     'ssd2t':   (['solid_state_drive|FROCLOUDPCIE402TB'], 2000, 'PCIe 4.0 2TB 按每 GB 价折算'),
 }
 

@@ -30,6 +30,8 @@ MAP = {
     'rtx-5070-ti-16gb': 'ca-5070ti', 'rtx-5080-16gb': 'ca-5080', 'rtx-5090-32gb': 'ca-5090',
     'rx-9070-16gb': 'ca-9070', 'rx-9070-xt-16gb': 'ca-9070xt',
     'nvme-gen4-2tb': 'ca-ssd2t', 'ddr5-6000-32gb': 'ca-ddr5', 'ddr4-3200-32gb': 'ca-ddr4',
+    # 8G×2 / 32G×2：有 PCPartPicker 历史的大盘只会用到 PCPartPicker 结束之后的点，实际主要补 DDR5 8G×2
+    'ddr5-6000-16gb': 'ca-ddr5x8', 'ddr5-6000-64gb': 'ca-ddr5x32', 'ddr4-3600-16gb': 'ca-ddr4x8',
 }
 
 
