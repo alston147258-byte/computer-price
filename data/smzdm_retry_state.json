@@ -7,13 +7,19 @@
    "oldest": "2026-07-03"
   },
   "neicun": {
-   "next": 251,
+   "next": 252,
+   "done": true,
+   "overlap": false,
+   "oldest": "2026-07-06"
+  },
+  "cpu": {
+   "next": 9,
    "done": false,
    "overlap": true,
-   "oldest": "2026-07-06"
+   "oldest": "2026-11-23"
   }
  },
- "last_run": "2026-12-06 14:37",
+ "last_run": "2026-12-06 20:01",
  "last_deploy": 1795670789.525738,
  "budget": 10
 }
