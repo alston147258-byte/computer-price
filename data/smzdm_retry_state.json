@@ -13,13 +13,13 @@
    "oldest": "2026-07-06"
   },
   "cpu": {
-   "next": 9,
+   "next": 18,
    "done": false,
    "overlap": true,
-   "oldest": "2026-11-23"
+   "oldest": "2026-11-06"
   }
  },
- "last_run": "2026-12-06 20:01",
+ "last_run": "2026-12-07 06:35",
  "last_deploy": 1795670789.525738,
  "budget": 10
 }
