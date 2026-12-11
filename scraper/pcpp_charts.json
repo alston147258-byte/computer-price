@@ -2762,6 +2762,13 @@
       "top": 1500,
       "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.06.usd.gpu.chipset.radeon-rx-9070.7a18d6301e5cf1b96960885ba5e423c9.png",
       "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ssd2t",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.11.usd.storage.ssdm2nvme.2000.f63fb5b5ef597a83e7cf0dc34a425f7f.png",
+      "top_auto": true
     }
   ]
 }
