@@ -2839,6 +2839,195 @@
       "top": 3000,
       "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.16.usd.ram.ddr5.6000.2x32768.6982682f788ab08dd9ae22655ba0557f.png",
       "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "a750",
+      "top": 600,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.arc-a750.3d1d6221903cfc66f0c0dfe098463928.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "a770",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.arc-a770.9d7da72a9d6dbf24d085cb62c46f3763.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "4070s",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.geforce-rtx-4070-super.3e00eab8b7800ee6d4000521fad35dd9.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "4070tis",
+      "top": 3000,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.geforce-rtx-4070-ti-super.a57348f6cf232e7625cf3db39c3f59f3.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "4070ti",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.geforce-rtx-4070-ti.f67410638a8c7935a45dcef3c6ba19db.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "4070",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.geforce-rtx-4070.f3f84bb3bc016017483acb8420211446.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "4080s",
+      "top": 1500,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.geforce-rtx-4080-super.a863abe37ffc9345cf3d5067d7d8d683.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "4080",
+      "top": 3000,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.geforce-rtx-4080.bfe6ecb0e14d51601aa054aa4f8d5fee.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "4090",
+      "top": 3000,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.geforce-rtx-4090.a1605cb6662a17c84f81479ff21f0118.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "5060ti",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.geforce-rtx-5060-ti.32b0536c6ae5c17c79ef908408b3bb37.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "5070ti",
+      "top": 3000,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.geforce-rtx-5070-ti.07e2e63ab87188ae85821ea0e8f9afba.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "5070",
+      "top": 1500,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.geforce-rtx-5070.b5040b539a1a5e0ee64f90243df3c0ba.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "5080",
+      "top": 3000,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.geforce-rtx-5080.33fdebafbd5b29a3a4b54af7f856e69c.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "5090",
+      "top": 6000,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.geforce-rtx-5090.b45611f486a567c0346f913745e753a5.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "7600xt",
+      "top": 600,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.radeon-rx-7600-xt.387d0ded404d0cea56e6e2375f1ad2d7.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "7700xt",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.radeon-rx-7700-xt.1c5ac68a622ca22c1bd7dbdd342775b4.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "7800xt",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.radeon-rx-7800-xt.3e3c9d9ecb93dcc258c600290c52dcc4.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "7900xt",
+      "top": 1500,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.radeon-rx-7900-xt.568804520e43e1771a36044748ed2309.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "7900xtx",
+      "top": 1500,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.radeon-rx-7900-xtx.03f58b4db8a12f780617286db300520d.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "9060xt",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.radeon-rx-9060-xt.f1b6df8416cf51d9d1169297e8b0fcb9.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "9070xt",
+      "top": 1500,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.radeon-rx-9070-xt.daa09d1141091d137cc0397851ead141.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "9070",
+      "top": 1500,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.gpu.chipset.radeon-rx-9070.a1a62aef3d38cce0013dcda27255456c.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ddr4",
+      "top": 600,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.ram.ddr4.3200.2x16384.39b3ca7843bc4e7d75c4d01a8f241838.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ddr4x32",
+      "top": 1500,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.ram.ddr4.3200.2x32768.33ff0d3770dba825456fc963b74c0824.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ddr4x8",
+      "top": 300,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.ram.ddr4.3600.2x8192.2c2cb174787f5da46df554ba6e52060d.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ddr5",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.ram.ddr5.6000.2x16384.dfd3604b66e80b99446cf44cb6fc77fb.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ddr5x32",
+      "top": 3000,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.ram.ddr5.6000.2x32768.479f34d65326d420ed591c13fd037ea1.png",
+      "top_auto": true
     }
   ]
 }
