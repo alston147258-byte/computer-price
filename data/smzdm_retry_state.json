@@ -19,13 +19,13 @@
    "oldest": "2025-12-18"
   },
   "gutaiyingpan": {
-   "next": 22,
+   "next": 31,
    "done": false,
    "overlap": true,
-   "oldest": "2026-12-10"
+   "oldest": "2026-12-08"
   }
  },
- "last_run": "2026-12-18 18:25",
+ "last_run": "2026-12-19 00:06",
  "last_deploy": 1795670789.525738,
  "budget": 10
 }
