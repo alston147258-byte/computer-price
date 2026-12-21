@@ -3028,6 +3028,76 @@
       "top": 3000,
       "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.17.usd.ram.ddr5.6000.2x32768.479f34d65326d420ed591c13fd037ea1.png",
       "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ddr4",
+      "top": 600,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.19.usd.ram.ddr4.3200.2x16384.133d4583efa0941a6d9a2fd77bc9a0c8.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ddr4x32",
+      "top": 1500,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.19.usd.ram.ddr4.3200.2x32768.efa9c956c3c5a9af46c5fe88bdafc493.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ddr4x8",
+      "top": 300,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.19.usd.ram.ddr4.3600.2x8192.2f55f3ed0987fa25820c9c4b0a6f19ae.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ddr5",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.19.usd.ram.ddr5.6000.2x16384.309a5820ed63c11a91e6089e319d4a4a.png",
+      "top_auto": true
+    },
+    {
+      "region": "US",
+      "key": "ddr5x32",
+      "top": 3000,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.19.usd.ram.ddr5.6000.2x32768.706ded15b14ede8dd6ba27f8fb91c562.png",
+      "top_auto": true
+    },
+    {
+      "region": "CA",
+      "key": "ddr4",
+      "top": 1200,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.20.cad.ram.ddr4.3200.2x16384.f64b703a718ea5ee8fd76bbe5bbd521d.png",
+      "top_auto": true
+    },
+    {
+      "region": "CA",
+      "key": "ddr4x32",
+      "top": 1500,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.20.cad.ram.ddr4.3200.2x32768.832c904a624b8fc625dfb5ca31209ffb.png",
+      "top_auto": true
+    },
+    {
+      "region": "CA",
+      "key": "ddr4x8",
+      "top": 600,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.20.cad.ram.ddr4.3600.2x8192.298957c366552d86ffecf89e91cc4bf6.png",
+      "top_auto": true
+    },
+    {
+      "region": "CA",
+      "key": "ddr5",
+      "top": 1500,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.20.cad.ram.ddr5.6000.2x16384.eee52f56ba3931dc018f3c97deb9e638.png",
+      "top_auto": true
+    },
+    {
+      "region": "CA",
+      "key": "ddr5x32",
+      "top": 3000,
+      "url": "https://cdna.pcpartpicker.com/static/forever/images/trends/2026.12.20.cad.ram.ddr5.6000.2x32768.8e37bc0c5a3a337721da7880c24e10de.png",
+      "top_auto": true
     }
   ]
 }
